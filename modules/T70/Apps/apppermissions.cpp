@@ -87,14 +87,19 @@ QString iconUrl(const QString &icon, const QString &desktopPath)
 
 // --- click -------------------------------------------------------------------
 
-// The AppArmor policy of a click app: { template, policy_groups } from the
-// apparmor hook file its manifest names.
-QJsonObject clickAppArmor(const QString &package, const QString &appName)
+// The AppArmor policy of a click app: { template, policy_groups }. click's
+// apparmor hook links it as /var/lib/apparmor/clicks/<app id>.json, the id
+// of the app's desktop file (pkg_app_version); else the hook file the
+// package's manifest (.click/info/<pkg>.manifest) names.
+QJsonObject clickAppArmor(const QString &appId, const QString &package, const QString &appName)
 {
+    QFile linked(QStringLiteral("/var/lib/apparmor/clicks/") + appId + QStringLiteral(".json"));
+    if (linked.open(QIODevice::ReadOnly))
+        return QJsonDocument::fromJson(linked.readAll()).object();
     const QStringList roots = {QStringLiteral("/opt/click.ubuntu.com/") + package + QStringLiteral("/current"),
                                QStringLiteral("/usr/share/click/preinstalled/") + package + QStringLiteral("/current")};
     for (const QString &root : roots) {
-        QFile manifest(root + QStringLiteral("/manifest.json"));
+        QFile manifest(root + QStringLiteral("/.click/info/") + package + QStringLiteral(".manifest"));
         if (!manifest.open(QIODevice::ReadOnly))
             continue;
         const QJsonObject hooks = QJsonDocument::fromJson(manifest.readAll()).object().value(QStringLiteral("hooks")).toObject();
@@ -429,7 +434,8 @@ void AppPermissions::setPermission(const QString &appId, const QString &key, boo
 QVariantList AppPermissions::clickPermissions(const QVariantMap &app)
 {
     const QString package = app.value(QStringLiteral("owner")).toString();
-    const QJsonObject policy = clickAppArmor(package, app.value(QStringLiteral("appName")).toString());
+    const QJsonObject policy = clickAppArmor(app.value(QStringLiteral("id")).toString(), package,
+                                             app.value(QStringLiteral("appName")).toString());
     const bool unconfined = policy.value(QStringLiteral("template")).toString() == QLatin1String("unconfined");
     QSet<QString> groups;
     for (const QJsonValue &group : policy.value(QStringLiteral("policy_groups")).toArray())
@@ -444,12 +450,17 @@ QVariantList AppPermissions::clickPermissions(const QVariantMap &app)
         if (const char *service = trustService(key)) {
             // Asked through the trust store, if the app's policy lets it
             // use the device at all.
-            static const QHash<QString, QString> group = {
-                {QStringLiteral("camera"), QStringLiteral("camera")},
-                {QStringLiteral("microphone"), QStringLiteral("microphone")},
-                {QStringLiteral("location"), QStringLiteral("location")},
+            // The camera group covers recording video with sound too
+            // (camera.ubports has camera and audio, no microphone group).
+            static const QHash<QString, QStringList> group = {
+                {QStringLiteral("camera"), {QStringLiteral("camera")}},
+                {QStringLiteral("microphone"), {QStringLiteral("microphone"), QStringLiteral("camera")}},
+                {QStringLiteral("location"), {QStringLiteral("location")}},
             };
-            if (!policy.isEmpty() && !groups.contains(group.value(key)))
+            bool uses = policy.isEmpty();
+            for (const QString &g : group.value(key))
+                uses = uses || groups.contains(g);
+            if (!uses)
                 continue;
             const QString answer = trustAnswer(service, package, nullptr);
             if (!answer.isEmpty())
@@ -461,7 +472,11 @@ QVariantList AppPermissions::clickPermissions(const QVariantMap &app)
             {QStringLiteral("network"), {QStringLiteral("networking")}},
             {QStringLiteral("contacts"), {QStringLiteral("contacts")}},
             {QStringLiteral("calendar"), {QStringLiteral("calendar")}},
-            {QStringLiteral("files"), {QStringLiteral("content_exchange"), QStringLiteral("content_exchange_source")}},
+            // The user's pictures, music, videos and documents.
+            {QStringLiteral("files"), {QStringLiteral("picture_files"), QStringLiteral("picture_files_read"),
+                                       QStringLiteral("music_files"), QStringLiteral("music_files_read"),
+                                       QStringLiteral("video_files"), QStringLiteral("video_files_read"),
+                                       QStringLiteral("document_files"), QStringLiteral("document_files_read")}},
         };
         if (!fixed.contains(key) || policy.isEmpty())
             continue;
