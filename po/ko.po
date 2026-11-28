@@ -47,3 +47,73 @@ msgstr "분리 자판"
 
 msgid "In landscape, the keys split into a left and a right half for typing with both thumbs."
 msgstr "가로 화면에서 자판을 왼쪽과 오른쪽으로 나눠 두 엄지로 치기 쉽게 합니다."
+
+#: plugins/sound-extras
+msgid "Sound details"
+msgstr "소리 상세"
+
+msgid "sound"
+msgstr "소리"
+
+msgid "output"
+msgstr "출력"
+
+msgid "speaker"
+msgstr "스피커"
+
+msgid "headphones"
+msgstr "이어폰"
+
+msgid "volume"
+msgstr "음량"
+
+msgid "media"
+msgstr "미디어"
+
+msgid "ringtone"
+msgstr "벨소리"
+
+msgid "notification"
+msgstr "알림"
+
+msgid "alarm"
+msgstr "알람"
+
+msgid "call"
+msgstr "통화"
+
+msgid "Speaker"
+msgstr "스피커"
+
+msgid "Headphones"
+msgstr "이어폰"
+
+msgid "USB headphones"
+msgstr "USB 이어폰"
+
+msgid "USB speaker"
+msgstr "USB 스피커"
+
+msgid "Media"
+msgstr "미디어"
+
+msgid "Calls"
+msgstr "통화"
+
+msgid "Ringtone and notifications"
+msgstr "벨소리 및 알림"
+
+msgid "Alarms"
+msgstr "알람"
+
+msgid "Play media to"
+msgstr "미디어 출력"
+
+msgid "Connect headphones, a USB audio device or a Bluetooth device to choose where media plays."
+msgstr "이어폰, USB 오디오 장치, 블루투스 장치를 연결하면 미디어를 어디로 재생할지 고를 수 있습니다."
+
+msgid "The sound server is not running."
+msgstr "소리 서버가 실행 중이 아닙니다."
+
+msgid "Volume"
+msgstr "음량"

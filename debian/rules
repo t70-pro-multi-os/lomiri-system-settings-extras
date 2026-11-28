@@ -1,15 +1,5 @@
 #!/usr/bin/make -f
-DOMAIN = lomiri-system-settings-extras
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 
 %:
 	dh $@
-
-override_dh_auto_build:
-	for po in po/*.po; do \
-		lang=$$(basename $$po .po); \
-		mkdir -p build/locale/$$lang/LC_MESSAGES; \
-		msgfmt --check -o build/locale/$$lang/LC_MESSAGES/$(DOMAIN).mo $$po; \
-	done
-
-override_dh_auto_clean:
-	rm -rf build

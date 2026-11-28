@@ -1,3 +1,10 @@
+lomiri-system-settings-extras (0.2) unstable; urgency=medium
+
+  * Sound details page: where media plays, and the volume of media, calls,
+    ringtones and notifications, and alarms.
+
+ -- lexia lim <limlexia@gmail.com>  Sat, 28 Nov 2026 16:31:13 +0900
+
 lomiri-system-settings-extras (0.1) unstable; urgency=medium
 
   * Keyboard page: PC keys row, keyboard height, split keyboard.

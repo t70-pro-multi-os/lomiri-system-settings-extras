@@ -1,0 +1,23 @@
+{
+    "icon": "audio-speakers-symbolic",
+    "name": "Sound details",
+    "translations": "lomiri-system-settings-extras",
+    "category": "personal",
+    "priority": 1,
+    "keywords": [
+        "sound",
+        "output",
+        "speaker",
+        "headphones",
+        "bluetooth",
+        "volume",
+        "media",
+        "ringtone",
+        "notification",
+        "alarm",
+        "call"
+    ],
+    "has-dynamic-keywords": false,
+    "has-dynamic-visibility": false,
+    "page-component": "PageComponent.qml"
+}

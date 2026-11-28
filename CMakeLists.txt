@@ -1,0 +1,49 @@
+cmake_minimum_required(VERSION 3.16)
+project(lomiri-system-settings-extras LANGUAGES CXX)
+
+include(GNUInstallDirs)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(Qt5 REQUIRED COMPONENTS Core Qml)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse libpulse-mainloop-glib)
+find_program(MSGFMT msgfmt REQUIRED)
+
+set(DOMAIN lomiri-system-settings-extras)
+# Where Lomiri System Settings finds plugin manifests, plugin pages and the
+# private QML modules it adds to the import path.
+set(MANIFEST_DIR ${CMAKE_INSTALL_DATADIR}/lomiri-system-settings)
+set(PAGE_DIR ${MANIFEST_DIR}/qml-plugins)
+set(PRIVATE_MODULE_DIR ${CMAKE_INSTALL_LIBDIR}/lomiri-system-settings/private)
+
+# Pages: plugins/<name>/<name>.settings and plugins/<name>/*.qml
+foreach(page keyboard-extras sound-extras)
+    install(FILES plugins/${page}/${page}.settings DESTINATION ${MANIFEST_DIR})
+    file(GLOB qml plugins/${page}/*.qml)
+    install(FILES ${qml} DESTINATION ${PAGE_DIR}/${page})
+endforeach()
+
+# T70.Sound: PulseAudio outputs and role volumes for Sound details.
+add_library(t70sound MODULE
+    modules/T70/Sound/plugin.cpp
+    modules/T70/Sound/soundsettings.cpp
+)
+target_link_libraries(t70sound PRIVATE Qt5::Core Qt5::Qml PkgConfig::PULSE)
+install(TARGETS t70sound DESTINATION ${PRIVATE_MODULE_DIR}/T70/Sound)
+install(FILES modules/T70/Sound/qmldir DESTINATION ${PRIVATE_MODULE_DIR}/T70/Sound)
+
+# Translations
+file(GLOB po_files po/*.po)
+foreach(po ${po_files})
+    get_filename_component(lang ${po} NAME_WE)
+    set(mo ${CMAKE_CURRENT_BINARY_DIR}/locale/${lang}/${DOMAIN}.mo)
+    add_custom_command(OUTPUT ${mo}
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/locale/${lang}
+        COMMAND ${MSGFMT} --check -o ${mo} ${po}
+        DEPENDS ${po})
+    list(APPEND mo_files ${mo})
+    install(FILES ${mo} DESTINATION ${CMAKE_INSTALL_LOCALEDIR}/${lang}/LC_MESSAGES)
+endforeach()
+add_custom_target(translations ALL DEPENDS ${mo_files})
