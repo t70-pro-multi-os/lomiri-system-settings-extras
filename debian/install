@@ -1,0 +1,3 @@
+plugins/*/*.settings usr/share/lomiri-system-settings
+plugins/keyboard-extras/PageComponent.qml usr/share/lomiri-system-settings/qml-plugins/keyboard-extras
+build/locale usr/share

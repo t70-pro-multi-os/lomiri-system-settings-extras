@@ -1,0 +1,20 @@
+{
+    "icon": "input-keyboard-symbolic",
+    "name": "Keyboard",
+    "translations": "lomiri-system-settings-extras",
+    "category": "personal",
+    "priority": 3,
+    "keywords": [
+        "keyboard",
+        "height",
+        "split",
+        "ctrl",
+        "esc",
+        "tab",
+        "function keys",
+        "arrow keys"
+    ],
+    "has-dynamic-keywords": false,
+    "has-dynamic-visibility": false,
+    "page-component": "PageComponent.qml"
+}

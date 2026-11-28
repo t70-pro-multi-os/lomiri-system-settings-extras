@@ -1,0 +1,18 @@
+Source: lomiri-system-settings-extras
+Section: misc
+Priority: optional
+Maintainer: lexia lim <limlexia@gmail.com>
+Build-Depends: debhelper-compat (= 13), gettext
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: lomiri-system-settings-extras
+Architecture: all
+Depends: lomiri-system-settings,
+         lomiri-keyboard-data (>= 1.2.0+0~20261114081418.164+ubports26.04.1~1.gbp7a18f3+t70pro1),
+         ${misc:Depends}
+Description: More pages for Lomiri System Settings
+ Settings pages Ubuntu Touch does not have, as System Settings plugins:
+ .
+  - Keyboard: the row of PC keys (Esc, Tab, Ctrl, Alt, F1 to F12, arrows),
+    the keyboard height and the split layout.
