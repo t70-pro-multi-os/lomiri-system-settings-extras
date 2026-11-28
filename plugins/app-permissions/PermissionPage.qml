@@ -18,6 +18,7 @@
 import QtQuick 2.12
 import SystemSettings 1.0
 import Lomiri.Components 1.3
+import Lomiri.Components 1.3 as LC
 import Lomiri.Components.ListItems 1.3 as ListItem
 import "Labels.js" as Labels
 
@@ -55,15 +56,27 @@ ItemPage {
 
             Repeater {
                 model: page.apps
-                delegate: ListItem.Subtitled {
-                    iconSource: modelData.icon
-                    text: modelData.name
-                    subText: Labels.state(page.tr, modelData.state) + " · " + Labels.kind(page.tr, modelData.kind)
-                    highlightWhenPressed: false
-                    control: Switch {
-                        visible: modelData.changeable
-                        checked: modelData.state === "allowed" || modelData.state === "always"
-                        onTriggered: page.backend.setPermission(modelData.id, page.key, checked)
+                delegate: LC.ListItem {
+                    height: appLayout.height + (divider.visible ? divider.height : 0)
+                    LC.ListItemLayout {
+                        id: appLayout
+                        title.text: modelData.name
+                        subtitle.text: Labels.state(page.tr, modelData.state) + " · " + Labels.kind(page.tr, modelData.kind)
+                        Image {
+                            LC.SlotsLayout.position: LC.SlotsLayout.Leading
+                            width: units.gu(4)
+                            height: width
+                            sourceSize.width: width
+                            sourceSize.height: height
+                            fillMode: Image.PreserveAspectFit
+                            source: modelData.icon
+                        }
+                        Switch {
+                            LC.SlotsLayout.position: LC.SlotsLayout.Trailing
+                            visible: modelData.changeable
+                            checked: modelData.state === "allowed" || modelData.state === "always"
+                            onTriggered: page.backend.setPermission(modelData.id, page.key, checked)
+                        }
                     }
                 }
             }

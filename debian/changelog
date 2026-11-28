@@ -1,3 +1,17 @@
+lomiri-system-settings-extras (0.6) unstable; urgency=medium
+
+  * App permissions: the switches of an app's page and of a permission's
+    page are in a list item that has a place for them; the page did not
+    open ("Cannot assign to non-existent property control"). An app's page
+    lists only the permissions the app asks for.
+  * The Power options and Location services pages are gone: stay awake
+    while charging is a switch on System Settings' Battery page, network
+    location an option of its Location page (lexia/t70pro-lomiri-system-
+    settings). The setting, the stay-awake service and T70.System's
+    LocationServices stay here for them.
+
+ -- lexia lim <limlexia@gmail.com>  Sat, 28 Nov 2026 22:45:00 +0900
+
 lomiri-system-settings-extras (0.5) unstable; urgency=medium
 
   * Saved networks page in place of the DNS page: each saved Wi-Fi and

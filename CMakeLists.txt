@@ -20,7 +20,7 @@ set(PAGE_DIR ${MANIFEST_DIR}/qml-plugins)
 set(PRIVATE_MODULE_DIR ${CMAKE_INSTALL_LIBDIR}/lomiri-system-settings/private)
 
 # Pages: plugins/<name>/<name>.settings and plugins/<name>/*.qml
-foreach(page keyboard-extras sound-extras app-permissions saved-networks location-services power-options)
+foreach(page keyboard-extras sound-extras app-permissions saved-networks)
     install(FILES plugins/${page}/${page}.settings DESTINATION ${MANIFEST_DIR})
     file(GLOB qml plugins/${page}/*.qml plugins/${page}/*.js)
     install(FILES ${qml} DESTINATION ${PAGE_DIR}/${page})
@@ -44,8 +44,8 @@ target_link_libraries(t70apps PRIVATE Qt5::Core Qt5::DBus Qt5::Qml PkgConfig::AP
 install(TARGETS t70apps DESTINATION ${PRIVATE_MODULE_DIR}/T70/Apps)
 install(FILES modules/T70/Apps/qmldir DESTINATION ${PRIVATE_MODULE_DIR}/T70/Apps)
 
-# T70.System: saved networks (nmcli) and the location service's Wi-Fi
-# and cell network positioning.
+# T70.System: saved networks (nmcli), and the location service's Wi-Fi and
+# cell network positioning, which System Settings' Location page offers.
 add_library(t70system MODULE
     modules/T70/System/plugin.cpp
     modules/T70/System/systemsettings.cpp
@@ -54,8 +54,9 @@ target_link_libraries(t70system PRIVATE Qt5::Core Qt5::DBus Qt5::Network Qt5::Qm
 install(TARGETS t70system DESTINATION ${PRIVATE_MODULE_DIR}/T70/System)
 install(FILES modules/T70/System/qmldir DESTINATION ${PRIVATE_MODULE_DIR}/T70/System)
 
-# Settings of the extras' own (Power options) and the stay-awake session
-# service, started with the graphical session.
+# Settings of the extras' own (stay awake while charging, a switch on System
+# Settings' Battery page) and the stay-awake session service, started with
+# the graphical session.
 install(FILES data/com.lomiri.system-settings-extras.gschema.xml
     DESTINATION ${CMAKE_INSTALL_DATADIR}/glib-2.0/schemas)
 install(PROGRAMS daemon/stay-awake

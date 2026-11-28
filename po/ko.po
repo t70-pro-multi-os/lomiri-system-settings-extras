@@ -10,7 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: plugins/keyboard-extras/keyboard-extras.settings
 #: plugins/keyboard-extras/PageComponent.qml
 msgid "Keyboard"
 msgstr "키보드"
@@ -48,7 +47,6 @@ msgstr "분리 자판"
 msgid "In landscape, the keys split into a left and a right half for typing with both thumbs."
 msgstr "가로 화면에서 자판을 왼쪽과 오른쪽으로 나눠 두 엄지로 치기 쉽게 합니다."
 
-#: plugins/sound-extras
 msgid "Sound details"
 msgstr "소리 상세"
 
@@ -118,7 +116,6 @@ msgstr "소리 서버가 실행 중이 아닙니다."
 msgid "Volume"
 msgstr "음량"
 
-#: plugins/app-permissions
 msgid "App permissions"
 msgstr "앱 권한"
 
@@ -242,7 +239,6 @@ msgstr "알림"
 msgid "No app uses this permission."
 msgstr "이 권한을 쓰는 앱이 없습니다."
 
-#: plugins/saved-networks, plugins/location-services, plugins/power-options
 msgid "DNS"
 msgstr "DNS"
 
@@ -252,58 +248,12 @@ msgstr "DNS"
 msgid "Custom"
 msgstr "직접 입력"
 
-msgid "Location services"
-msgstr "위치 서비스"
-
-msgid "gps"
-msgstr "GPS"
-
 msgid "wi-fi"
 msgstr "와이파이"
-
-msgid "mobile network"
-msgstr "모바일 네트워크"
-
-msgid "Wi-Fi and mobile network location"
-msgstr "와이파이 및 모바일 네트워크 위치"
-
-msgid "Finds the device faster and indoors from nearby Wi-Fi access points and the mobile network, through BeaconDB. Only while an app asks for the location; networks whose name ends in _nomap are never sent. Off: GPS only."
-msgstr "주변 와이파이 공유기와 모바일 네트워크로 BeaconDB 를 거쳐 실내에서도 더 빨리 위치를 찾습니다. 앱이 위치를 요청할 때만 쓰며, 이름이 _nomap 으로 끝나는 네트워크는 보내지 않습니다. 끄면 GPS 만 씁니다."
-
-msgid "The location service is not running."
-msgstr "위치 서비스가 실행 중이 아닙니다."
-
-msgid "Could not change it: %1"
-msgstr "바꾸지 못했습니다: %1"
-
-msgid "Location on or off, and which apps may use it"
-msgstr "위치 켜기·끄기와 위치를 쓸 수 있는 앱"
-
-msgid "Power options"
-msgstr "전원 옵션"
-
-msgid "power"
-msgstr "전원"
-
-msgid "charging"
-msgstr "충전"
-
-msgid "stay awake"
-msgstr "화면 유지"
-
-msgid "screen"
-msgstr "화면"
-
-msgid "display"
-msgstr "디스플레이"
 
 msgid "Stay awake while charging"
 msgstr "충전 중 화면 켜 두기"
 
-msgid "The screen does not turn off by itself while the device is connected to power."
-msgstr "전원에 연결되어 있는 동안 화면이 저절로 꺼지지 않습니다."
-
-#: plugins/saved-networks
 msgid "Saved networks"
 msgstr "저장된 네트워크"
 
@@ -405,3 +355,11 @@ msgstr "저장하지 못했습니다: %1"
 
 msgid "This network is connected: it connects again to use the new settings."
 msgstr "연결된 네트워크입니다. 새 설정을 쓰려고 다시 연결합니다."
+
+#: lomiri-system-settings (T70: Battery, Location)
+msgid "Using GPS, Wi-Fi and mobile network info (faster, also indoors).<br>Nearby Wi-Fi access points and cell towers are looked up at BeaconDB, only while an app asks for the location."
+msgstr "GPS, 와이파이, 모바일 네트워크 정보 사용 (더 빠르고 실내에서도 됨).<br>앱이 위치를 요청할 때만 주변 와이파이 접속 지점과 기지국을 BeaconDB 에서 찾습니다."
+
+#: lomiri-system-settings (T70: Battery, Location)
+msgid "Using GPS and Wi-Fi info (faster, also indoors).<br>Nearby Wi-Fi access points are looked up at BeaconDB, only while an app asks for the location."
+msgstr "GPS 와 와이파이 정보 사용 (더 빠르고 실내에서도 됨).<br>앱이 위치를 요청할 때만 주변 와이파이 접속 지점을 BeaconDB 에서 찾습니다."

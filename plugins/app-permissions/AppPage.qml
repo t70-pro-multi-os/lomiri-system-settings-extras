@@ -18,6 +18,7 @@
 import QtQuick 2.12
 import SystemSettings 1.0
 import Lomiri.Components 1.3
+import Lomiri.Components 1.3 as LC
 import Lomiri.Components.ListItems 1.3 as ListItem
 import "Labels.js" as Labels
 
@@ -37,7 +38,9 @@ ItemPage {
     property string failure: ""
 
     function reload() {
-        permissions = backend.permissions(app.id);
+        // As Android, only what the app asks for: "never" is a permission
+        // the app's policy does not have and cannot be given here.
+        permissions = backend.permissions(app.id).filter(function (p) { return p.state !== "never" });
         background = backend.backgroundAllowed(app.id);
     }
     Component.onCompleted: reload()
@@ -72,17 +75,28 @@ ItemPage {
             }
             Repeater {
                 model: page.permissions
-                delegate: ListItem.Subtitled {
-                    iconName: Labels.icon(modelData.key)
-                    text: Labels.permission(page.tr, modelData.key)
-                    subText: Labels.state(page.tr, modelData.state)
-                    highlightWhenPressed: false
-                    control: Switch {
-                        visible: modelData.changeable
-                        checked: modelData.state === "allowed" || modelData.state === "always"
-                        onTriggered: {
-                            page.failure = "";
-                            page.backend.setPermission(page.app.id, modelData.key, checked);
+                // ListItems' Subtitled has no control slot: a ListItem with
+                // a layout holds the icon, the two lines and the switch.
+                delegate: LC.ListItem {
+                    height: permissionLayout.height + (divider.visible ? divider.height : 0)
+                    LC.ListItemLayout {
+                        id: permissionLayout
+                        title.text: Labels.permission(page.tr, modelData.key)
+                        subtitle.text: Labels.state(page.tr, modelData.state)
+                        Icon {
+                            LC.SlotsLayout.position: LC.SlotsLayout.Leading
+                            width: units.gu(3)
+                            height: width
+                            name: Labels.icon(modelData.key)
+                        }
+                        Switch {
+                            LC.SlotsLayout.position: LC.SlotsLayout.Trailing
+                            visible: modelData.changeable
+                            checked: modelData.state === "allowed" || modelData.state === "always"
+                            onTriggered: {
+                                page.failure = "";
+                                page.backend.setPermission(page.app.id, modelData.key, checked);
+                            }
                         }
                     }
                 }
