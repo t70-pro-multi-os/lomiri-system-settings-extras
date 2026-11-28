@@ -1,17 +1,20 @@
 {
-    "icon": "network-server",
-    "name": "DNS",
+    "icon": "network-wifi-symbolic",
+    "name": "Saved networks",
     "translations": "lomiri-system-settings-extras",
     "category": "network",
     "priority": 1,
     "keywords": [
+        "network",
+        "wifi",
+        "wi-fi",
         "dns",
-        "name server",
-        "cloudflare",
-        "google",
-        "quad9",
-        "adguard",
-        "network"
+        "ip",
+        "static",
+        "dhcp",
+        "metered",
+        "mac",
+        "privacy"
     ],
     "has-dynamic-keywords": false,
     "has-dynamic-visibility": false,

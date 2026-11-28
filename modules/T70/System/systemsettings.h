@@ -19,35 +19,49 @@
 
 #include <QObject>
 #include <QStringList>
+#include <QVariantList>
+#include <QVariantMap>
 
-/* NetworkManager's global DNS configuration: name servers used for every
- * connection in place of the ones the network hands out. Changing it asks
- * polkit (org.freedesktop.NetworkManager.settings.modify.global-dns). */
-class DnsSettings : public QObject
+/* The settings of each saved Wi-Fi and Ethernet network, as Android's
+ * network details: connect automatically, metered, MAC address privacy, IP
+ * settings (DHCP or static) and DNS servers. Through nmcli, which asks
+ * polkit (org.freedesktop.NetworkManager.settings.modify.system). */
+class SavedNetworks : public QObject
 {
     Q_OBJECT
-    // Empty: the network's own DNS servers.
-    Q_PROPERTY(QStringList servers READ servers NOTIFY serversChanged)
+    // [{uuid, name, type ("wifi" or "ethernet"), active}], active first,
+    // then the most recently used.
+    Q_PROPERTY(QVariantList networks READ networks NOTIFY networksChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
 
 public:
-    explicit DnsSettings(QObject *parent = nullptr);
+    explicit SavedNetworks(QObject *parent = nullptr);
 
-    QStringList servers() const { return m_servers; }
+    QVariantList networks() const { return m_networks; }
     QString error() const { return m_error; }
 
     Q_INVOKABLE void refresh();
-    // Sets the servers (IPv4 or IPv6 addresses); an empty list goes back
-    // to the network's.
-    Q_INVOKABLE void setServers(const QStringList &servers);
-    Q_INVOKABLE bool isAddress(const QString &text) const;
+    // {name, type, active, autoconnect (bool), metered ("unknown", "yes",
+    // "no"), macPrivacy ("random", "device"; Wi-Fi), ipMethod ("dhcp",
+    // "static"), address, prefix, gateway, dnsMode ("auto", "custom"),
+    // dns1, dns2}; empty if the network is not there.
+    Q_INVOKABLE QVariantMap settings(const QString &uuid);
+    // Writes the values that differ from settings(uuid); a connected
+    // network then reconnects with them (applied() follows). False, with
+    // error set, when the values are not valid or nmcli refuses them.
+    Q_INVOKABLE bool apply(const QString &uuid, const QVariantMap &values);
+    // An IPv4 (family 4), IPv6 (6) or either (0) address.
+    Q_INVOKABLE bool isAddress(const QString &text, int family = 0) const;
 
 Q_SIGNALS:
-    void serversChanged();
+    void networksChanged();
     void errorChanged();
+    void applied(const QString &uuid, bool ok, const QString &error);
 
 private:
-    QStringList m_servers;
+    void setError(const QString &error);
+
+    QVariantList m_networks;
     QString m_error;
 };
 

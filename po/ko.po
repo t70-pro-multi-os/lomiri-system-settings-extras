@@ -242,36 +242,15 @@ msgstr "알림"
 msgid "No app uses this permission."
 msgstr "이 권한을 쓰는 앱이 없습니다."
 
-#: plugins/dns, plugins/location-services, plugins/power-options
+#: plugins/saved-networks, plugins/location-services, plugins/power-options
 msgid "DNS"
 msgstr "DNS"
 
 msgid "dns"
 msgstr "DNS"
 
-msgid "name server"
-msgstr "네임 서버"
-
-msgid "Name servers"
-msgstr "네임 서버"
-
-msgid "From the network (automatic)"
-msgstr "네트워크에서 받기 (자동)"
-
 msgid "Custom"
 msgstr "직접 입력"
-
-msgid "Custom name servers"
-msgstr "직접 입력한 네임 서버"
-
-msgid "Apply"
-msgstr "적용"
-
-msgid "Used for every Wi-Fi and mobile data connection. Queries are not encrypted: encrypted DNS (Android's Private DNS) is not available yet."
-msgstr "모든 와이파이와 모바일 데이터 연결에 씁니다. 질의는 암호화되지 않습니다. 암호화된 DNS(안드로이드의 개인 DNS)는 아직 지원하지 않습니다."
-
-msgid "Could not change the name servers: %1"
-msgstr "네임 서버를 바꾸지 못했습니다: %1"
 
 msgid "Location services"
 msgstr "위치 서비스"
@@ -323,3 +302,106 @@ msgstr "충전 중 화면 켜 두기"
 
 msgid "The screen does not turn off by itself while the device is connected to power."
 msgstr "전원에 연결되어 있는 동안 화면이 저절로 꺼지지 않습니다."
+
+#: plugins/saved-networks
+msgid "Saved networks"
+msgstr "저장된 네트워크"
+
+msgid "wifi"
+msgstr "와이파이"
+
+msgid "ip"
+msgstr "IP"
+
+msgid "static"
+msgstr "고정"
+
+msgid "dhcp"
+msgstr "DHCP"
+
+msgid "metered"
+msgstr "데이터 전송량 제한"
+
+msgid "mac"
+msgstr "MAC"
+
+msgid "Connected"
+msgstr "연결됨"
+
+msgid "Wi-Fi"
+msgstr "와이파이"
+
+msgid "Ethernet"
+msgstr "이더넷"
+
+msgid "Could not read the saved networks: %1"
+msgstr "저장된 네트워크를 읽지 못했습니다: %1"
+
+msgid "No saved networks."
+msgstr "저장된 네트워크가 없습니다."
+
+msgid "Connect automatically"
+msgstr "자동으로 연결"
+
+msgid "Metered"
+msgstr "데이터 전송량 제한"
+
+msgid "Detect automatically"
+msgstr "자동으로 감지"
+
+msgid "Treat as metered"
+msgstr "제한 네트워크로 취급"
+
+msgid "Treat as unmetered"
+msgstr "무제한 네트워크로 취급"
+
+msgid "Privacy"
+msgstr "개인 정보 보호"
+
+msgid "Use randomized MAC"
+msgstr "무작위 MAC 사용"
+
+msgid "Use device MAC"
+msgstr "기기 MAC 사용"
+
+msgid "IP settings"
+msgstr "IP 설정"
+
+msgid "DHCP"
+msgstr "DHCP"
+
+msgid "Static"
+msgstr "고정"
+
+msgid "IP address"
+msgstr "IP 주소"
+
+msgid "Gateway"
+msgstr "게이트웨이"
+
+msgid "Network prefix length"
+msgstr "네트워크 접두어 길이"
+
+msgid "From the network"
+msgstr "네트워크에서 받기"
+
+msgid "DNS 1"
+msgstr "DNS 1"
+
+msgid "DNS 2"
+msgstr "DNS 2"
+
+msgid "Save"
+msgstr "저장"
+
+msgid "Saved."
+msgstr "저장했습니다."
+
+msgid "Saved, but connecting again failed: %1"
+msgstr "저장했지만 다시 연결하지 못했습니다: %1"
+
+msgid "Could not save: %1"
+msgstr "저장하지 못했습니다: %1"
+
+msgid "This network is connected: it connects again to use the new settings."
+msgstr "연결된 네트워크입니다. 새 설정을 쓰려고 다시 연결합니다."

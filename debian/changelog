@@ -1,3 +1,13 @@
+lomiri-system-settings-extras (0.5) unstable; urgency=medium
+
+  * Saved networks page in place of the DNS page: each saved Wi-Fi and
+    Ethernet network's own settings, as on Android (connect automatically,
+    metered, randomized or device MAC address, DHCP or static IP, the
+    network's DNS servers or your own). No more DNS servers for every
+    network at once, which Android does not have either.
+
+ -- lexia lim <limlexia@gmail.com>  Sat, 28 Nov 2026 22:10:00 +0900
+
 lomiri-system-settings-extras (0.4) unstable; urgency=medium
 
   * DNS page: NetworkManager's global DNS servers.

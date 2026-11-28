@@ -27,7 +27,7 @@ class T70SystemPlugin : public QQmlExtensionPlugin
 public:
     void registerTypes(const char *uri) override
     {
-        qmlRegisterType<DnsSettings>(uri, 1, 0, "DnsSettings");
+        qmlRegisterType<SavedNetworks>(uri, 1, 0, "SavedNetworks");
         qmlRegisterType<LocationServices>(uri, 1, 0, "LocationServices");
     }
 };
