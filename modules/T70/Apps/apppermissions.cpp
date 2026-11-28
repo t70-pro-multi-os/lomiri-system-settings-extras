@@ -33,8 +33,13 @@
 
 #include <core/trust/resolve.h>
 #include <core/trust/store.h>
+// gio's headers name a struct member "signals", which Qt defines as a
+// keyword macro.
+#pragma push_macro("signals")
+#undef signals
 #include <gio/gio.h>
 #include <glib.h>
+#pragma pop_macro("signals")
 #include <Snapd/Client>
 
 #include <algorithm>
