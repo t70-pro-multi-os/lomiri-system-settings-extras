@@ -32,7 +32,7 @@ const char locationService[] = "com.lomiri.location.Service";
 const char locationPath[] = "/com/lomiri/location/Service";
 const char locationProperty[] = "DoesReportCellAndWifiIds";
 
-QDBusMessage getProperty(const char *service, const char *path, const char *interface, const char *name)
+QDBusMessage dbusGetProperty(const char *service, const char *path, const char *interface, const char *name)
 {
     QDBusMessage call = QDBusMessage::createMethodCall(QString::fromLatin1(service), QString::fromLatin1(path),
                                                        QStringLiteral("org.freedesktop.DBus.Properties"),
@@ -41,7 +41,7 @@ QDBusMessage getProperty(const char *service, const char *path, const char *inte
     return QDBusConnection::systemBus().call(call, QDBus::Block, 5000);
 }
 
-QDBusMessage setProperty(const char *service, const char *path, const char *interface, const char *name,
+QDBusMessage dbusSetProperty(const char *service, const char *path, const char *interface, const char *name,
                          const QVariant &value)
 {
     QDBusMessage call = QDBusMessage::createMethodCall(QString::fromLatin1(service), QString::fromLatin1(path),
@@ -77,7 +77,7 @@ DnsSettings::DnsSettings(QObject *parent)
 
 void DnsSettings::refresh()
 {
-    QDBusMessage reply = getProperty(nmService, nmPath, nmService, "GlobalDnsConfiguration");
+    QDBusMessage reply = dbusGetProperty(nmService, nmPath, nmService, "GlobalDnsConfiguration");
     QStringList servers;
     if (reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty()) {
         const QVariantMap config = toMap(reply.arguments().at(0));
@@ -111,7 +111,7 @@ void DnsSettings::setServers(const QStringList &servers)
         config[QStringLiteral("searches")] = QStringList();
         config[QStringLiteral("options")] = QStringList();
     }
-    QDBusMessage reply = setProperty(nmService, nmPath, nmService, "GlobalDnsConfiguration", config);
+    QDBusMessage reply = dbusSetProperty(nmService, nmPath, nmService, "GlobalDnsConfiguration", config);
     m_error = reply.type() == QDBusMessage::ErrorMessage ? reply.errorMessage() : QString();
     Q_EMIT errorChanged();
     refresh();
@@ -125,7 +125,7 @@ LocationServices::LocationServices(QObject *parent)
 
 void LocationServices::refresh()
 {
-    QDBusMessage reply = getProperty(locationService, locationPath, locationService, locationProperty);
+    QDBusMessage reply = dbusGetProperty(locationService, locationPath, locationService, locationProperty);
     m_available = reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty();
     if (m_available) {
         QVariant value = reply.arguments().at(0);
@@ -138,7 +138,7 @@ void LocationServices::refresh()
 
 void LocationServices::setNetworkLocation(bool on)
 {
-    QDBusMessage reply = setProperty(locationService, locationPath, locationService, locationProperty, on);
+    QDBusMessage reply = dbusSetProperty(locationService, locationPath, locationService, locationProperty, on);
     m_error = reply.type() == QDBusMessage::ErrorMessage ? reply.errorMessage() : QString();
     refresh();
 }
