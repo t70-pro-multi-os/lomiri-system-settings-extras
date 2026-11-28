@@ -1,3 +1,12 @@
+lomiri-system-settings-extras (0.4) unstable; urgency=medium
+
+  * DNS page: NetworkManager's global DNS servers.
+  * Location services page: Wi-Fi and mobile network location.
+  * Power options page and the stay-awake session service: keep the
+    screen on while charging.
+
+ -- lexia lim <limlexia@gmail.com>  Sat, 28 Nov 2026 17:25:29 +0900
+
 lomiri-system-settings-extras (0.3) unstable; urgency=medium
 
   * App permissions page: permissions of click apps, snaps and Flatpak apps,

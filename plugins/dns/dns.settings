@@ -1,0 +1,19 @@
+{
+    "icon": "network-server",
+    "name": "DNS",
+    "translations": "lomiri-system-settings-extras",
+    "category": "network",
+    "priority": 1,
+    "keywords": [
+        "dns",
+        "name server",
+        "cloudflare",
+        "google",
+        "quad9",
+        "adguard",
+        "network"
+    ],
+    "has-dynamic-keywords": false,
+    "has-dynamic-visibility": false,
+    "page-component": "PageComponent.qml"
+}

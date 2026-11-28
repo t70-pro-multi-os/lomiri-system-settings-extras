@@ -1,0 +1,71 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""Keep the screen on while the device charges, when the setting is on.
+
+Android's developer option "Stay awake". The setting is
+com.lomiri.system-settings-extras stay-awake-while-charging (Settings >
+Power options). While it is on and UPower reports power connected
+(OnBattery false), this holds repowerd's display-on request
+(com.canonical.Unity.Screen keepDisplayOn, the one media players use);
+repowerd drops it by itself if this service goes away.
+"""
+import dbus
+import dbus.mainloop.glib
+from gi.repository import Gio, GLib
+
+SCHEMA = "com.lomiri.system-settings-extras"
+KEY = "stay-awake-while-charging"
+UPOWER = ("org.freedesktop.UPower", "/org/freedesktop/UPower")
+SCREEN = ("com.canonical.Unity.Screen", "/com/canonical/Unity/Screen")
+PROPERTIES = "org.freedesktop.DBus.Properties"
+
+
+class StayAwake:
+    def __init__(self):
+        self.bus = dbus.SystemBus()
+        self.cookie = None
+        self.settings = Gio.Settings.new(SCHEMA)
+        self.settings.connect("changed::" + KEY, lambda *args: self.update())
+        self.bus.add_signal_receiver(lambda *args: self.update(), "PropertiesChanged", PROPERTIES,
+                                     UPOWER[0], UPOWER[1])
+        # repowerd restarted: its requests are gone.
+        self.bus.add_signal_receiver(self.screen_owner_changed, "NameOwnerChanged",
+                                     "org.freedesktop.DBus", arg0=SCREEN[0])
+        self.update()
+
+    def on_power(self):
+        try:
+            upower = self.bus.get_object(*UPOWER)
+            return not bool(upower.Get(UPOWER[0], "OnBattery", dbus_interface=PROPERTIES))
+        except dbus.DBusException:
+            return False
+
+    def screen(self):
+        return dbus.Interface(self.bus.get_object(*SCREEN), SCREEN[0])
+
+    def screen_owner_changed(self, name, old, new):
+        self.cookie = None
+        if new:
+            self.update()
+
+    def update(self):
+        want = self.settings.get_boolean(KEY) and self.on_power()
+        try:
+            if want and self.cookie is None:
+                self.cookie = int(self.screen().keepDisplayOn())
+            elif not want and self.cookie is not None:
+                self.screen().removeDisplayOnRequest(self.cookie)
+                self.cookie = None
+        except dbus.DBusException as e:
+            print("stay-awake:", e.get_dbus_message(), flush=True)
+            self.cookie = None
+
+
+def main():
+    dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
+    StayAwake()
+    GLib.MainLoop().run()
+
+
+if __name__ == "__main__":
+    main()

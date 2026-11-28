@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="lomiri-system-settings-extras">
+  <schema id="com.lomiri.system-settings-extras" path="/com/lomiri/system-settings-extras/">
+    <key name="stay-awake-while-charging" type="b">
+      <default>false</default>
+      <summary>Stay awake while charging</summary>
+      <description>Keep the screen on while the device is connected to power.</description>
+    </key>
+  </schema>
+</schemalist>

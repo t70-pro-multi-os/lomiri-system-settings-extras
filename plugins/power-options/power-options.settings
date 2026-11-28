@@ -1,0 +1,17 @@
+{
+    "icon": "battery-full-charging-symbolic",
+    "name": "Power options",
+    "translations": "lomiri-system-settings-extras",
+    "category": "system",
+    "priority": 0,
+    "keywords": [
+        "power",
+        "charging",
+        "stay awake",
+        "screen",
+        "display"
+    ],
+    "has-dynamic-keywords": false,
+    "has-dynamic-visibility": false,
+    "page-component": "PageComponent.qml"
+}

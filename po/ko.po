@@ -241,3 +241,85 @@ msgstr "알림"
 
 msgid "No app uses this permission."
 msgstr "이 권한을 쓰는 앱이 없습니다."
+
+#: plugins/dns, plugins/location-services, plugins/power-options
+msgid "DNS"
+msgstr "DNS"
+
+msgid "dns"
+msgstr "DNS"
+
+msgid "name server"
+msgstr "네임 서버"
+
+msgid "Name servers"
+msgstr "네임 서버"
+
+msgid "From the network (automatic)"
+msgstr "네트워크에서 받기 (자동)"
+
+msgid "Custom"
+msgstr "직접 입력"
+
+msgid "Custom name servers"
+msgstr "직접 입력한 네임 서버"
+
+msgid "Apply"
+msgstr "적용"
+
+msgid "Used for every Wi-Fi and mobile data connection. Queries are not encrypted: encrypted DNS (Android's Private DNS) is not available yet."
+msgstr "모든 와이파이와 모바일 데이터 연결에 씁니다. 질의는 암호화되지 않습니다. 암호화된 DNS(안드로이드의 개인 DNS)는 아직 지원하지 않습니다."
+
+msgid "Could not change the name servers: %1"
+msgstr "네임 서버를 바꾸지 못했습니다: %1"
+
+msgid "Location services"
+msgstr "위치 서비스"
+
+msgid "gps"
+msgstr "GPS"
+
+msgid "wi-fi"
+msgstr "와이파이"
+
+msgid "mobile network"
+msgstr "모바일 네트워크"
+
+msgid "Wi-Fi and mobile network location"
+msgstr "와이파이 및 모바일 네트워크 위치"
+
+msgid "Finds the device faster and indoors from nearby Wi-Fi access points and the mobile network, through BeaconDB. Only while an app asks for the location; networks whose name ends in _nomap are never sent. Off: GPS only."
+msgstr "주변 와이파이 공유기와 모바일 네트워크로 BeaconDB 를 거쳐 실내에서도 더 빨리 위치를 찾습니다. 앱이 위치를 요청할 때만 쓰며, 이름이 _nomap 으로 끝나는 네트워크는 보내지 않습니다. 끄면 GPS 만 씁니다."
+
+msgid "The location service is not running."
+msgstr "위치 서비스가 실행 중이 아닙니다."
+
+msgid "Could not change it: %1"
+msgstr "바꾸지 못했습니다: %1"
+
+msgid "Location on or off, and which apps may use it"
+msgstr "위치 켜기·끄기와 위치를 쓸 수 있는 앱"
+
+msgid "Power options"
+msgstr "전원 옵션"
+
+msgid "power"
+msgstr "전원"
+
+msgid "charging"
+msgstr "충전"
+
+msgid "stay awake"
+msgstr "화면 유지"
+
+msgid "screen"
+msgstr "화면"
+
+msgid "display"
+msgstr "디스플레이"
+
+msgid "Stay awake while charging"
+msgstr "충전 중 화면 켜 두기"
+
+msgid "The screen does not turn off by itself while the device is connected to power."
+msgstr "전원에 연결되어 있는 동안 화면이 저절로 꺼지지 않습니다."

@@ -6,7 +6,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt5 REQUIRED COMPONENTS Core DBus Qml)
+find_package(Qt5 REQUIRED COMPONENTS Core DBus Network Qml)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse libpulse-mainloop-glib)
 pkg_check_modules(APPS REQUIRED IMPORTED_TARGET snapd-qt-2 trust-store gio-2.0)
@@ -20,7 +20,7 @@ set(PAGE_DIR ${MANIFEST_DIR}/qml-plugins)
 set(PRIVATE_MODULE_DIR ${CMAKE_INSTALL_LIBDIR}/lomiri-system-settings/private)
 
 # Pages: plugins/<name>/<name>.settings and plugins/<name>/*.qml
-foreach(page keyboard-extras sound-extras app-permissions)
+foreach(page keyboard-extras sound-extras app-permissions dns location-services power-options)
     install(FILES plugins/${page}/${page}.settings DESTINATION ${MANIFEST_DIR})
     file(GLOB qml plugins/${page}/*.qml plugins/${page}/*.js)
     install(FILES ${qml} DESTINATION ${PAGE_DIR}/${page})
@@ -43,6 +43,28 @@ add_library(t70apps MODULE
 target_link_libraries(t70apps PRIVATE Qt5::Core Qt5::DBus Qt5::Qml PkgConfig::APPS)
 install(TARGETS t70apps DESTINATION ${PRIVATE_MODULE_DIR}/T70/Apps)
 install(FILES modules/T70/Apps/qmldir DESTINATION ${PRIVATE_MODULE_DIR}/T70/Apps)
+
+# T70.System: NetworkManager's global DNS and the location service's Wi-Fi
+# and cell network positioning.
+add_library(t70system MODULE
+    modules/T70/System/plugin.cpp
+    modules/T70/System/systemsettings.cpp
+)
+target_link_libraries(t70system PRIVATE Qt5::Core Qt5::DBus Qt5::Network Qt5::Qml)
+install(TARGETS t70system DESTINATION ${PRIVATE_MODULE_DIR}/T70/System)
+install(FILES modules/T70/System/qmldir DESTINATION ${PRIVATE_MODULE_DIR}/T70/System)
+
+# Settings of the extras' own (Power options) and the stay-awake session
+# service, started with the graphical session.
+install(FILES data/com.lomiri.system-settings-extras.gschema.xml
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/glib-2.0/schemas)
+install(PROGRAMS daemon/stay-awake
+    DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/lomiri-system-settings-extras)
+install(FILES daemon/lomiri-system-settings-extras-stay-awake.service
+    DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/user)
+install(CODE "file(MAKE_DIRECTORY \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/systemd/user/graphical-session.target.wants\")
+execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink ../lomiri-system-settings-extras-stay-awake.service
+    \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/systemd/user/graphical-session.target.wants/lomiri-system-settings-extras-stay-awake.service\")")
 
 # Translations
 file(GLOB po_files po/*.po)
