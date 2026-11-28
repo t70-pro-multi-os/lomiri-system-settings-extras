@@ -5,7 +5,10 @@ Maintainer: lexia lim <limlexia@gmail.com>
 Build-Depends: debhelper-compat (= 13),
                cmake,
                gettext,
+               libglib2.0-dev,
                libpulse-dev,
+               libsnapd-qt-dev,
+               libtrust-store-dev,
                pkgconf,
                qtbase5-dev,
                qtdeclarative5-dev
@@ -26,3 +29,6 @@ Description: More pages for Lomiri System Settings
   - Sound details: where media plays (speaker, headphones, USB or
     Bluetooth) and the volume of media, calls, ringtones and notifications,
     and alarms, as Android's sound settings have them.
+  - App permissions: camera, microphone, location, files, network,
+    Bluetooth, contacts, calendar and running in the background, for
+    click apps, snaps and Flatpak apps, by app or by permission.

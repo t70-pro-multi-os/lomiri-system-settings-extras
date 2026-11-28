@@ -1,0 +1,26 @@
+{
+    "icon": "security-alert",
+    "name": "App permissions",
+    "translations": "lomiri-system-settings-extras",
+    "category": "system",
+    "priority": 4,
+    "keywords": [
+        "app",
+        "permission",
+        "privacy",
+        "camera",
+        "microphone",
+        "location",
+        "files",
+        "network",
+        "bluetooth",
+        "contacts",
+        "calendar",
+        "background",
+        "snap",
+        "flatpak"
+    ],
+    "has-dynamic-keywords": false,
+    "has-dynamic-visibility": false,
+    "page-component": "PageComponent.qml"
+}

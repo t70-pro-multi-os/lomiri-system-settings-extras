@@ -1,3 +1,10 @@
+lomiri-system-settings-extras (0.3) unstable; urgency=medium
+
+  * App permissions page: permissions of click apps, snaps and Flatpak apps,
+    by app or by permission, and running in the background.
+
+ -- lexia lim <limlexia@gmail.com>  Sat, 28 Nov 2026 17:19:50 +0900
+
 lomiri-system-settings-extras (0.2) unstable; urgency=medium
 
   * Sound details page: where media plays, and the volume of media, calls,

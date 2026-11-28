@@ -6,9 +6,10 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt5 REQUIRED COMPONENTS Core Qml)
+find_package(Qt5 REQUIRED COMPONENTS Core DBus Qml)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse libpulse-mainloop-glib)
+pkg_check_modules(APPS REQUIRED IMPORTED_TARGET snapd-qt-2 trust-store gio-2.0)
 find_program(MSGFMT msgfmt REQUIRED)
 
 set(DOMAIN lomiri-system-settings-extras)
@@ -19,9 +20,9 @@ set(PAGE_DIR ${MANIFEST_DIR}/qml-plugins)
 set(PRIVATE_MODULE_DIR ${CMAKE_INSTALL_LIBDIR}/lomiri-system-settings/private)
 
 # Pages: plugins/<name>/<name>.settings and plugins/<name>/*.qml
-foreach(page keyboard-extras sound-extras)
+foreach(page keyboard-extras sound-extras app-permissions)
     install(FILES plugins/${page}/${page}.settings DESTINATION ${MANIFEST_DIR})
-    file(GLOB qml plugins/${page}/*.qml)
+    file(GLOB qml plugins/${page}/*.qml plugins/${page}/*.js)
     install(FILES ${qml} DESTINATION ${PAGE_DIR}/${page})
 endforeach()
 
@@ -33,6 +34,15 @@ add_library(t70sound MODULE
 target_link_libraries(t70sound PRIVATE Qt5::Core Qt5::Qml PkgConfig::PULSE)
 install(TARGETS t70sound DESTINATION ${PRIVATE_MODULE_DIR}/T70/Sound)
 install(FILES modules/T70/Sound/qmldir DESTINATION ${PRIVATE_MODULE_DIR}/T70/Sound)
+
+# T70.Apps: the permissions of click apps, snaps and Flatpak apps.
+add_library(t70apps MODULE
+    modules/T70/Apps/plugin.cpp
+    modules/T70/Apps/apppermissions.cpp
+)
+target_link_libraries(t70apps PRIVATE Qt5::Core Qt5::DBus Qt5::Qml PkgConfig::APPS)
+install(TARGETS t70apps DESTINATION ${PRIVATE_MODULE_DIR}/T70/Apps)
+install(FILES modules/T70/Apps/qmldir DESTINATION ${PRIVATE_MODULE_DIR}/T70/Apps)
 
 # Translations
 file(GLOB po_files po/*.po)

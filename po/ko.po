@@ -117,3 +117,127 @@ msgstr "소리 서버가 실행 중이 아닙니다."
 
 msgid "Volume"
 msgstr "음량"
+
+#: plugins/app-permissions
+msgid "App permissions"
+msgstr "앱 권한"
+
+msgid "app"
+msgstr "앱"
+
+msgid "permission"
+msgstr "권한"
+
+msgid "privacy"
+msgstr "개인 정보"
+
+msgid "camera"
+msgstr "카메라"
+
+msgid "microphone"
+msgstr "마이크"
+
+msgid "location"
+msgstr "위치"
+
+msgid "files"
+msgstr "파일"
+
+msgid "network"
+msgstr "네트워크"
+
+msgid "bluetooth"
+msgstr "블루투스"
+
+msgid "contacts"
+msgstr "연락처"
+
+msgid "calendar"
+msgstr "캘린더"
+
+msgid "background"
+msgstr "백그라운드"
+
+msgid "By app"
+msgstr "앱별"
+
+msgid "By permission"
+msgstr "권한별"
+
+msgid "No apps found."
+msgstr "앱이 없습니다."
+
+msgid "Camera"
+msgstr "카메라"
+
+msgid "Microphone"
+msgstr "마이크"
+
+msgid "Location"
+msgstr "위치"
+
+msgid "Files and media"
+msgstr "파일 및 미디어"
+
+msgid "Removable storage"
+msgstr "이동식 저장소"
+
+msgid "Network"
+msgstr "네트워크"
+
+msgid "Nearby devices (Bluetooth)"
+msgstr "주변 기기 (블루투스)"
+
+msgid "Contacts"
+msgstr "연락처"
+
+msgid "Calendar"
+msgstr "캘린더"
+
+msgid "Ubuntu Touch app"
+msgstr "우분투 터치 앱"
+
+msgid "Snap"
+msgstr "Snap"
+
+msgid "Flatpak"
+msgstr "Flatpak"
+
+msgid "Allowed"
+msgstr "허용됨"
+
+msgid "Not allowed"
+msgstr "허용 안 됨"
+
+msgid "Asks when used"
+msgstr "사용할 때 물어봄"
+
+msgid "Always (set at install)"
+msgstr "항상 (설치 때 정해짐)"
+
+msgid "Never (set at install)"
+msgstr "안 됨 (설치 때 정해짐)"
+
+msgid "Permissions"
+msgstr "권한"
+
+msgid "This app asks for none of these permissions."
+msgstr "이 앱은 이 권한들을 쓰지 않습니다."
+
+msgid "Could not change: %1"
+msgstr "바꾸지 못했습니다: %1"
+
+msgid "Other"
+msgstr "기타"
+
+msgid "Run in the background"
+msgstr "백그라운드에서 실행"
+
+msgid "Keeps the app running when it is not on screen, instead of pausing it. It uses more battery."
+msgstr "화면에 없을 때도 앱을 멈추지 않고 계속 실행합니다. 배터리를 더 씁니다."
+
+msgid "Notifications"
+msgstr "알림"
+
+msgid "No app uses this permission."
+msgstr "이 권한을 쓰는 앱이 없습니다."
