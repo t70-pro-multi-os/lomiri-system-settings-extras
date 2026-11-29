@@ -22,6 +22,8 @@ Depends: lomiri-system-settings,
          python3-dbus,
          python3-gi,
          gir1.2-glib-2.0,
+         gir1.2-nm-1.0,
+         gsettings-desktop-schemas,
          ${misc:Depends},
          ${shlibs:Depends}
 Description: More pages for Lomiri System Settings
@@ -34,7 +36,8 @@ Description: More pages for Lomiri System Settings
     click apps, snaps and Flatpak apps, by app or by permission; for each
     app its notifications and everything it can use (a click app's
     AppArmor policy groups, a snap's plugs, a Flatpak app's sandbox).
-  - DNS: name servers for every network (Cloudflare, Google, Quad9,
-    AdGuard or your own) in place of the network's.
-  - Location services: Wi-Fi and mobile network location on or off.
-  - Power options: keep the screen on while charging.
+  - Services for System Settings' own pages: staying awake while charging
+    (Battery), network location through BeaconDB (Location), and the
+    proxy of the network in use (Wi-Fi, Ethernet, mobile data), applied to
+    the session's apps (GSettings and the session environment) and to
+    Waydroid's Android.

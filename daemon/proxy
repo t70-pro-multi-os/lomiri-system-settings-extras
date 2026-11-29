@@ -1,0 +1,145 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""Apply the proxy of the network in use to the session's apps.
+
+Android applies a network's proxy to apps as soon as the network is in use.
+This session service follows NetworkManager's primary connection and the
+changes of its profile (t70proxy has how System Settings keeps the proxy)
+and writes the proxy where Linux apps look for it:
+
+  - GSettings org.gnome.system.proxy (mode, http/https/ftp/socks host and
+    port, ignore-hosts, autoconfig-url): Firefox, and GNOME-desktop apps
+    (GLib's proxy resolver and libproxy read it only with GNOME in
+    XDG_CURRENT_DESKTOP);
+  - the environment of the systemd user manager (UnsetAndSetEnvironment)
+    and of D-Bus activation (UpdateActivationEnvironment): http_proxy,
+    https_proxy, ftp_proxy, no_proxy and their upper-case forms, and
+    auto_proxy for a PAC URL. Apps started afterwards get them: Lomiri's
+    apps (lomiri-app-launch units), AppImages, Electron and Chromium (whose
+    proxy code reads the environment on desktops it does not know, as
+    Lomiri), Qt and QtWebEngine apps (Morph), GLib apps through libproxy's
+    environment module, curl, wget and Python.
+
+Apps already running keep the proxy they started with. Waydroid's Android
+gets it from the NetworkManager dispatcher script 90-t70pro-waydroid-proxy.
+
+  proxy            follow (the session service)
+  proxy --once     apply once and exit
+"""
+
+import sys
+
+from gi.repository import Gio, GLib
+
+sys.path.insert(0, "/usr/libexec/lomiri-system-settings-extras")
+import t70proxy  # noqa: E402
+from t70proxy import NM  # noqa: E402
+
+SCHEMA = "org.gnome.system.proxy"
+
+
+def log(*args):
+    print("proxy:", *args, flush=True)
+
+
+def write_gsettings(proxy):
+    source = Gio.SettingsSchemaSource.get_default()
+    if source is None or source.lookup(SCHEMA, True) is None:
+        log("no", SCHEMA, "schema (gsettings-desktop-schemas)")
+        return
+    settings = Gio.Settings.new(SCHEMA)
+    children = {s: Gio.Settings.new(SCHEMA + "." + s) for s in ("http", "https", "ftp", "socks")}
+    mode = proxy["mode"]
+    if mode == "manual":
+        for scheme in ("http", "https", "ftp"):
+            children[scheme].set_string("host", proxy["host"])
+            children[scheme].set_int("port", proxy["port"])
+        # An HTTP proxy is not a SOCKS proxy.
+        children["socks"].set_string("host", "")
+        children["socks"].set_int("port", 0)
+        settings.set_strv("ignore-hosts", t70proxy.LOCAL + [e for e in proxy["exclude"] if e not in t70proxy.LOCAL])
+        settings.set_string("autoconfig-url", "")
+    elif mode == "auto":
+        settings.set_strv("ignore-hosts", t70proxy.LOCAL)
+        settings.set_string("autoconfig-url", proxy.get("pac", ""))
+    else:
+        settings.set_string("autoconfig-url", "")
+    settings.set_string("mode", mode)
+    Gio.Settings.sync()
+
+
+def write_environment(bus, proxy):
+    values, unset = t70proxy.environment(proxy)
+    try:
+        bus.call_sync("org.freedesktop.systemd1", "/org/freedesktop/systemd1",
+                      "org.freedesktop.systemd1.Manager", "UnsetAndSetEnvironment",
+                      GLib.Variant("(asas)", (unset, ["%s=%s" % kv for kv in sorted(values.items())])),
+                      None, Gio.DBusCallFlags.NONE, 10000, None)
+    except GLib.Error as e:
+        log("systemd user manager:", e.message)
+    # D-Bus cannot remove a variable from its activation environment: an
+    # empty value is no proxy for every reader of these.
+    activation = {name: "" for name in unset}
+    activation.update(values)
+    try:
+        bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+                      "UpdateActivationEnvironment", GLib.Variant("(a{ss})", (activation,)),
+                      None, Gio.DBusCallFlags.NONE, 10000, None)
+    except GLib.Error as e:
+        log("D-Bus activation environment:", e.message)
+
+
+class Follower:
+    def __init__(self, bus):
+        self.bus = bus
+        self.applied = None
+        self.pending = 0
+        self.watched = set()
+        self.client = NM.Client.new(None)
+        for signal in ("notify::primary-connection", "notify::active-connections", "notify::nm-running"):
+            self.client.connect(signal, self.later)
+        self.client.connect("connection-added", self.connection_added)
+        self.client.connect("connection-removed", self.later)
+        for connection in self.client.get_connections():
+            self.watch(connection)
+        self.apply()
+
+    def watch(self, connection):
+        if id(connection) not in self.watched:
+            self.watched.add(id(connection))
+            # The profile's settings were saved (System Settings' Save).
+            connection.connect("changed", self.later)
+
+    def connection_added(self, client, connection):
+        self.watch(connection)
+        self.later()
+
+    def later(self, *args):
+        # Activation and saving come with several signals: once settled.
+        if self.pending:
+            GLib.source_remove(self.pending)
+        self.pending = GLib.timeout_add(300, self.apply)
+
+    def apply(self):
+        self.pending = 0
+        proxy, network = t70proxy.effective(self.client)
+        key = tuple(sorted((k, tuple(v) if isinstance(v, list) else v) for k, v in proxy.items()))
+        if key != self.applied:
+            self.applied = key
+            # The mode only: no host, address or URL in the journal.
+            log("%s proxy, from %s" % (proxy["mode"], "the network in use" if network else "no network"))
+            write_gsettings(proxy)
+            write_environment(self.bus, proxy)
+        return False
+
+
+def main():
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    Follower(bus)
+    if "--once" in sys.argv[1:]:
+        return
+    GLib.MainLoop().run()
+
+
+if __name__ == "__main__":
+    main()
