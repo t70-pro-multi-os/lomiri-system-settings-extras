@@ -183,7 +183,7 @@ msgid "Network"
 msgstr "네트워크"
 
 msgid "Nearby devices (Bluetooth)"
-msgstr "주변 기기 (블루투스)"
+msgstr "주변 기기(블루투스)"
 
 msgid "Contacts"
 msgstr "연락처"
@@ -210,10 +210,10 @@ msgid "Asks when used"
 msgstr "사용할 때 물어봄"
 
 msgid "Always (set at install)"
-msgstr "항상 (설치 때 정해짐)"
+msgstr "항상(설치 때 정해짐)"
 
 msgid "Never (set at install)"
-msgstr "안 됨 (설치 때 정해짐)"
+msgstr "허용 안 함(설치 때 정해짐)"
 
 msgid "Permissions"
 msgstr "권한"
@@ -244,11 +244,11 @@ msgstr "충전 중 화면 켜 두기"
 
 #: lomiri-system-settings (T70: Battery, Location)
 msgid "Using GPS, Wi-Fi and mobile network info (faster, also indoors).<br>Nearby Wi-Fi access points and cell towers are looked up at BeaconDB, only while an app asks for the location."
-msgstr "GPS, 와이파이, 모바일 네트워크 정보 사용 (더 빠르고 실내에서도 됨).<br>앱이 위치를 요청할 때만 주변 와이파이 접속 지점과 기지국을 BeaconDB 에서 찾습니다."
+msgstr "GPS, Wi-Fi, 모바일 네트워크 정보 사용(더 빠르고 실내에서도 됨).<br>앱이 위치를 요청할 때만 주변 Wi-Fi 접속 지점과 기지국을 BeaconDB에서 찾습니다."
 
 #: lomiri-system-settings (T70: Battery, Location)
 msgid "Using GPS and Wi-Fi info (faster, also indoors).<br>Nearby Wi-Fi access points are looked up at BeaconDB, only while an app asks for the location."
-msgstr "GPS 와 와이파이 정보 사용 (더 빠르고 실내에서도 됨).<br>앱이 위치를 요청할 때만 주변 와이파이 접속 지점을 BeaconDB 에서 찾습니다."
+msgstr "GPS와 Wi-Fi 정보 사용(더 빠르고 실내에서도 됨).<br>앱이 위치를 요청할 때만 주변 Wi-Fi 접속 지점을 BeaconDB에서 찾습니다."
 
 msgid "Show notifications"
 msgstr "알림 표시"
@@ -266,7 +266,7 @@ msgid "Notification list"
 msgstr "알림 목록"
 
 msgid "The notifications of snaps and Flatpak apps cannot be turned off here yet, only those of Ubuntu Touch apps."
-msgstr "snap 과 Flatpak 앱의 알림은 아직 여기서 끌 수 없고, 우분투 터치 앱의 알림만 끌 수 있습니다."
+msgstr "snap과 Flatpak 앱의 알림은 아직 여기서 끌 수 없고, 우분투 터치 앱의 알림만 끌 수 있습니다."
 
 msgid "Everything this app can use"
 msgstr "이 앱이 쓸 수 있는 모든 것"
@@ -314,7 +314,7 @@ msgid "Documents"
 msgstr "문서"
 
 msgid "Documents (read only)"
-msgstr "문서 (읽기만)"
+msgstr "문서(읽기 전용)"
 
 msgid "Social networks"
 msgstr "소셜 네트워크"
@@ -332,7 +332,7 @@ msgid "Music"
 msgstr "음악"
 
 msgid "Music (read only)"
-msgstr "음악 (읽기만)"
+msgstr "음악(읽기 전용)"
 
 msgid "Internet"
 msgstr "인터넷"
@@ -341,7 +341,7 @@ msgid "Pictures"
 msgstr "사진"
 
 msgid "Pictures (read only)"
-msgstr "사진 (읽기만)"
+msgstr "사진(읽기 전용)"
 
 msgid "Push notifications"
 msgstr "푸시 알림"
@@ -359,7 +359,7 @@ msgid "Videos"
 msgstr "동영상"
 
 msgid "Videos (read only)"
-msgstr "동영상 (읽기만)"
+msgstr "동영상(읽기 전용)"
 
 msgid "Web content"
 msgstr "웹 콘텐츠"
@@ -386,16 +386,16 @@ msgid "Graphics acceleration"
 msgstr "그래픽 가속"
 
 msgid "Show windows (Wayland)"
-msgstr "창 표시 (Wayland)"
+msgstr "창 표시(Wayland)"
 
 msgid "Show windows (X11)"
-msgstr "창 표시 (X11)"
+msgstr "창 표시(X11)"
 
 msgid "Desktop services"
 msgstr "데스크톱 서비스"
 
 msgid "Desktop services (older ones)"
-msgstr "데스크톱 서비스 (이전 방식)"
+msgstr "데스크톱 서비스(이전 방식)"
 
 msgid "Desktop settings"
 msgstr "데스크톱 설정"
@@ -431,7 +431,7 @@ msgid "Battery status"
 msgstr "배터리 상태"
 
 msgid "Saved passwords"
-msgstr "저장된 암호"
+msgstr "저장된 비밀번호"
 
 msgid "Shared runtime"
 msgstr "공용 런타임"
@@ -455,7 +455,7 @@ msgid "SSH keys"
 msgstr "SSH 키"
 
 msgid "Mount file systems (FUSE)"
-msgstr "파일 시스템 연결 (FUSE)"
+msgstr "파일 시스템 연결(FUSE)"
 
 msgid "Shared memory with other programs"
 msgstr "다른 프로그램과 메모리 공유"
@@ -473,7 +473,7 @@ msgid "Messages with system services"
 msgstr "시스템 서비스와 메시지 주고받기"
 
 msgid "All devices (camera, USB, ...)"
-msgstr "모든 장치 (카메라, USB 등)"
+msgstr "모든 장치(카메라, USB 등)"
 
 msgid "Input devices"
 msgstr "입력 장치"
@@ -537,3 +537,57 @@ msgstr "메시지"
 #: plugins/app-permissions/AppPage.qml
 msgid "Maps"
 msgstr "지도"
+
+#: plugins/app-permissions/Labels.js:199
+msgid "Connected"
+msgstr "연결됨"
+
+#. TRANSLATORS: This is a keyword or name for the app-permissions plugin which is used while searching
+#: plugins/app-permissions/app-permissions.settings
+msgid "snap"
+msgstr "snap"
+
+#. TRANSLATORS: This is a keyword or name for the app-permissions plugin which is used while searching
+#: plugins/app-permissions/app-permissions.settings
+msgid "flatpak"
+msgstr "flatpak"
+
+#. TRANSLATORS: This is a keyword or name for the app-permissions plugin which is used while searching
+#: plugins/app-permissions/app-permissions.settings
+msgid "apps"
+msgstr "앱"
+
+#. TRANSLATORS: This is a keyword or name for the app-permissions plugin which is used while searching
+#: plugins/app-permissions/app-permissions.settings
+msgid "application"
+msgstr "애플리케이션"
+
+#. TRANSLATORS: This is a keyword or name for the app-permissions plugin which is used while searching
+#: plugins/app-permissions/app-permissions.settings
+msgid "default"
+msgstr "기본"
+
+#. TRANSLATORS: This is a keyword or name for the app-permissions plugin which is used while searching
+#: plugins/app-permissions/app-permissions.settings
+msgid "browser"
+msgstr "브라우저"
+
+#. TRANSLATORS: This is a keyword or name for the app-permissions plugin which is used while searching
+#: plugins/app-permissions/app-permissions.settings
+msgid "email"
+msgstr "이메일"
+
+#. TRANSLATORS: This is a keyword or name for the app-permissions plugin which is used while searching
+#: plugins/app-permissions/app-permissions.settings
+msgid "links"
+msgstr "링크"
+
+#. TRANSLATORS: This is a keyword or name for the app-permissions plugin which is used while searching
+#: plugins/app-permissions/app-permissions.settings
+msgid "notifications"
+msgstr "알림"
+
+#. TRANSLATORS: This is a keyword or name for the app-permissions plugin which is used while searching
+#: plugins/app-permissions/app-permissions.settings
+msgid "installed"
+msgstr "설치됨"

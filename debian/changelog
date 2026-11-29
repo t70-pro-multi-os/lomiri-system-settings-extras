@@ -1,3 +1,12 @@
+lomiri-system-settings-extras (1.1) unstable; urgency=medium
+
+  * Korean: the Apps page's "Connected" and the Apps search keywords
+    (snap, flatpak, apps, browser, links, ...) were untranslated; added.
+    Spacing and terms aligned with System Settings (Wi-Fi, particles
+    joined, "(read only)" as 읽기 전용).
+
+ -- lexia lim <limlexia@gmail.com>  Sun, 29 Nov 2026 23:40:00 +0900
+
 lomiri-system-settings-extras (1.0) unstable; urgency=medium
 
   * App permissions becomes Apps, as Android's Settings > Apps: Default apps
