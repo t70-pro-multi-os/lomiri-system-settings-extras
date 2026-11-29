@@ -6,7 +6,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt5 REQUIRED COMPONENTS Core DBus Network Qml)
+find_package(Qt5 REQUIRED COMPONENTS Core DBus Qml)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse libpulse-mainloop-glib)
 pkg_check_modules(APPS REQUIRED IMPORTED_TARGET snapd-qt-2 trust-store gio-2.0)
@@ -20,7 +20,7 @@ set(PAGE_DIR ${MANIFEST_DIR}/qml-plugins)
 set(PRIVATE_MODULE_DIR ${CMAKE_INSTALL_LIBDIR}/lomiri-system-settings/private)
 
 # Pages: plugins/<name>/<name>.settings and plugins/<name>/*.qml
-foreach(page keyboard-extras sound-extras app-permissions saved-networks)
+foreach(page keyboard-extras sound-extras app-permissions)
     install(FILES plugins/${page}/${page}.settings DESTINATION ${MANIFEST_DIR})
     file(GLOB qml plugins/${page}/*.qml plugins/${page}/*.js)
     install(FILES ${qml} DESTINATION ${PAGE_DIR}/${page})
@@ -44,13 +44,14 @@ target_link_libraries(t70apps PRIVATE Qt5::Core Qt5::DBus Qt5::Qml PkgConfig::AP
 install(TARGETS t70apps DESTINATION ${PRIVATE_MODULE_DIR}/T70/Apps)
 install(FILES modules/T70/Apps/qmldir DESTINATION ${PRIVATE_MODULE_DIR}/T70/Apps)
 
-# T70.System: saved networks (nmcli), and the location service's Wi-Fi and
-# cell network positioning, which System Settings' Location page offers.
+# T70.System: the location service's Wi-Fi and cell network positioning,
+# which System Settings' Location page offers. (Each network's settings are
+# System Settings' own Wi-Fi, Ethernet and Cellular pages.)
 add_library(t70system MODULE
     modules/T70/System/plugin.cpp
     modules/T70/System/systemsettings.cpp
 )
-target_link_libraries(t70system PRIVATE Qt5::Core Qt5::DBus Qt5::Network Qt5::Qml)
+target_link_libraries(t70system PRIVATE Qt5::Core Qt5::DBus Qt5::Qml)
 install(TARGETS t70system DESTINATION ${PRIVATE_MODULE_DIR}/T70/System)
 install(FILES modules/T70/System/qmldir DESTINATION ${PRIVATE_MODULE_DIR}/T70/System)
 
