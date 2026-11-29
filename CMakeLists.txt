@@ -19,7 +19,7 @@ set(PAGE_DIR ${MANIFEST_DIR}/qml-plugins)
 set(PRIVATE_MODULE_DIR ${CMAKE_INSTALL_LIBDIR}/lomiri-system-settings/private)
 
 # Pages: plugins/<name>/<name>.settings and plugins/<name>/*.qml
-foreach(page keyboard-extras app-permissions)
+foreach(page app-permissions)
     install(FILES plugins/${page}/${page}.settings DESTINATION ${MANIFEST_DIR})
     file(GLOB qml plugins/${page}/*.qml plugins/${page}/*.js)
     install(FILES ${qml} DESTINATION ${PAGE_DIR}/${page})

@@ -1,3 +1,10 @@
+lomiri-system-settings-extras (0.9) unstable; urgency=medium
+
+  * The Keyboard page is gone: System Settings' Language & Text page has
+    the keyboard's settings now.
+
+ -- lexia lim <limlexia@gmail.com>  Sun, 29 Nov 2026 14:20:00 +0900
+
 lomiri-system-settings-extras (0.8) unstable; urgency=medium
 
   * The proxy of the network in use, as Android applies a network's proxy:
