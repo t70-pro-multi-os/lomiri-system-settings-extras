@@ -1,3 +1,16 @@
+lomiri-system-settings-extras (0.7) unstable; urgency=medium
+
+  * The Sound details page and T70.Sound are gone: System Settings' Sound
+    page has them now, with the apps playing sound.
+  * App permissions: an app's page has its notification settings (show
+    notifications, sound, vibration, bubbles, list), which Lomiri's
+    notification service follows for Ubuntu Touch apps, in place of a link
+    that did not open; and everything the app can use: a click app's
+    AppArmor policy groups and extra paths, a snap's plugs (each can be
+    connected or disconnected), a Flatpak app's sandbox permissions.
+
+ -- lexia lim <limlexia@gmail.com>  Sun, 29 Nov 2026 13:00:00 +0900
+
 lomiri-system-settings-extras (0.6) unstable; urgency=medium
 
   * App permissions: the switches of an app's page and of a permission's

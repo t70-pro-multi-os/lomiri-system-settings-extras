@@ -704,3 +704,191 @@ void AppPermissions::setBackgroundAllowed(const QString &appId, bool allowed)
     g_object_unref(settings);
     Q_EMIT permissionsChanged(appId);
 }
+
+// --- everything an app asks for ------------------------------------------------
+
+namespace {
+QVariantMap requestedEntry(const QString &kind, const QString &name, const QString &state, bool changeable,
+                           const QString &detail = QString())
+{
+    return QVariantMap{{QStringLiteral("kind"), kind}, {QStringLiteral("name"), name},
+                       {QStringLiteral("state"), state}, {QStringLiteral("changeable"), changeable},
+                       {QStringLiteral("detail"), detail}};
+}
+} // namespace
+
+QVariantList AppPermissions::requested(const QString &appId)
+{
+    const QVariantMap app = appById(appId);
+    const QString kind = app.value(QStringLiteral("kind")).toString();
+    QVariantList result;
+
+    if (kind == QLatin1String("click")) {
+        const QString package = app.value(QStringLiteral("owner")).toString();
+        const QJsonObject policy = clickAppArmor(appId, package, app.value(QStringLiteral("appName")).toString());
+        if (policy.value(QStringLiteral("template")).toString() == QLatin1String("unconfined")) {
+            result << requestedEntry(QStringLiteral("unconfined"), QString(), QStringLiteral("granted"), false);
+            return result;
+        }
+        // The trust store answers for the groups it asks about.
+        QHash<QString, QString> asked;
+        for (const QVariant &p : clickPermissions(app)) {
+            const QVariantMap perm = p.toMap();
+            asked.insert(perm.value(QStringLiteral("key")).toString(), perm.value(QStringLiteral("state")).toString());
+        }
+        for (const QJsonValue &group : policy.value(QStringLiteral("policy_groups")).toArray()) {
+            const QString name = group.toString();
+            if (name.isEmpty())
+                continue;
+            QString state = QStringLiteral("granted");
+            bool changeable = false;
+            if ((name == QLatin1String("camera") || name == QLatin1String("microphone")
+                 || name == QLatin1String("location")) && asked.contains(name)) {
+                state = asked.value(name);
+                changeable = true;
+            }
+            result << requestedEntry(QStringLiteral("group"), name, state, changeable);
+        }
+        for (const char *key : {"read_path", "write_path"}) {
+            for (const QJsonValue &path : policy.value(QLatin1String(key)).toArray())
+                result << requestedEntry(QLatin1String(key) == QLatin1String("read_path") ? QStringLiteral("path-read")
+                                                                                       : QStringLiteral("path-write"),
+                                         path.toString(), QStringLiteral("granted"), false);
+        }
+        return result;
+    }
+
+    if (kind == QLatin1String("snap")) {
+        const QString snap = app.value(QStringLiteral("owner")).toString();
+        QScopedPointer<QSnapdGetConnectionsRequest> request(
+            m_snapd->getConnections(QSnapdClient::SelectAll, snap, QString()));
+        request->runSync();
+        if (request->error() != QSnapdRequest::NoError) {
+            qWarning() << "snapd connections" << snap << request->errorString();
+            return result;
+        }
+        for (int i = 0; i < request->plugCount(); i++) {
+            QScopedPointer<QSnapdPlug> plug(request->plug(i));
+            if (plug->snap() != snap)
+                continue;
+            const bool connected = plug->connectedSlotCount() > 0;
+            // The plug's name when it is not the interface's.
+            const QString detail = plug->name() != plug->interface() ? plug->name() : QString();
+            QVariantMap entry = requestedEntry(QStringLiteral("plug"), plug->interface(),
+                                               connected ? QStringLiteral("granted") : QStringLiteral("not-granted"),
+                                               true, detail);
+            entry[QStringLiteral("plug")] = plug->name();
+            result << entry;
+        }
+        return result;
+    }
+
+    if (kind == QLatin1String("flatpak")) {
+        const QString flatpakId = app.value(QStringLiteral("owner")).toString();
+        if (flatpakAppDir(flatpakId).isEmpty())
+            return result;
+        for (const char *key : {"shared", "sockets", "devices", "features", "filesystems"}) {
+            for (const QString &value : flatpakContext(flatpakId, key))
+                result << requestedEntry(QStringLiteral("flatpak"), QLatin1String(key) + QLatin1Char(':') + value,
+                                         QStringLiteral("granted"), false);
+        }
+        return result;
+    }
+    return result;
+}
+
+void AppPermissions::setPlugConnected(const QString &appId, const QString &plugName, bool connected)
+{
+    const QVariantMap app = appById(appId);
+    if (app.value(QStringLiteral("kind")).toString() != QLatin1String("snap"))
+        return;
+    const QString snap = app.value(QStringLiteral("owner")).toString();
+    // An empty slot: snapd picks the system slot of the plug's interface to
+    // connect, and every connection of the plug to disconnect.
+    QSnapdRequest *change = connected
+        ? static_cast<QSnapdRequest *>(m_snapd->connectInterface(snap, plugName, QString(), QString()))
+        : static_cast<QSnapdRequest *>(m_snapd->disconnectInterface(snap, plugName, QString(), QString()));
+    connect(change, &QSnapdRequest::complete, this, [this, change, appId, plugName] {
+        if (change->error() != QSnapdRequest::NoError)
+            Q_EMIT changeFailed(appId, plugName, change->errorString());
+        Q_EMIT permissionsChanged(appId);
+        change->deleteLater();
+    });
+    change->runAsync();
+}
+
+// --- notifications -----------------------------------------------------------------
+
+namespace {
+const char notificationSchema[] = "com.lomiri.notifications.settings";
+
+// The settings lomiri-push-service reads for a click app (package and app
+// name: /com/lomiri/NotificationSettings/<package>/<app>/).
+GSettings *notificationSettings(const QVariantMap &app)
+{
+    if (app.value(QStringLiteral("kind")).toString() != QLatin1String("click"))
+        return nullptr;
+    GSettingsSchemaSource *source = g_settings_schema_source_get_default();
+    GSettingsSchema *schema = source ? g_settings_schema_source_lookup(source, notificationSchema, TRUE) : nullptr;
+    if (!schema)
+        return nullptr;
+    g_settings_schema_unref(schema);
+    const QByteArray path = QStringLiteral("/com/lomiri/NotificationSettings/%1/%2/")
+                                .arg(app.value(QStringLiteral("owner")).toString(),
+                                     app.value(QStringLiteral("appName")).toString())
+                                .toUtf8();
+    return g_settings_new_with_path(notificationSchema, path.constData());
+}
+
+const char *notificationKey(const QString &key)
+{
+    if (key == QLatin1String("enabled"))
+        return "enable-notifications";
+    if (key == QLatin1String("sounds"))
+        return "use-sounds-notifications";
+    if (key == QLatin1String("vibrations"))
+        return "use-vibrations-notifications";
+    if (key == QLatin1String("bubbles"))
+        return "use-bubbles-notifications";
+    if (key == QLatin1String("list"))
+        return "use-list-notifications";
+    return nullptr;
+}
+} // namespace
+
+QVariantMap AppPermissions::notifications(const QString &appId) const
+{
+    QVariantMap result{{QStringLiteral("supported"), false}};
+    GSettings *settings = notificationSettings(appById(appId));
+    if (!settings)
+        return result;
+    result[QStringLiteral("supported")] = true;
+    for (const char *key : {"enabled", "sounds", "vibrations", "bubbles", "list"})
+        result[QLatin1String(key)] = bool(g_settings_get_boolean(settings, notificationKey(QLatin1String(key))));
+    g_object_unref(settings);
+    return result;
+}
+
+void AppPermissions::setNotification(const QString &appId, const QString &key, bool on)
+{
+    const char *gkey = notificationKey(key);
+    GSettings *settings = gkey ? notificationSettings(appById(appId)) : nullptr;
+    if (!settings)
+        return;
+    g_settings_set_boolean(settings, gkey, on);
+    // As System Settings' Notifications page: an app that may notify in no
+    // way does not notify at all; a way turned on lets it notify again.
+    if (key != QLatin1String("enabled")) {
+        const bool any = g_settings_get_boolean(settings, "use-sounds-notifications")
+                         || g_settings_get_boolean(settings, "use-vibrations-notifications")
+                         || g_settings_get_boolean(settings, "use-bubbles-notifications")
+                         || g_settings_get_boolean(settings, "use-list-notifications");
+        if (!any)
+            g_settings_set_boolean(settings, "enable-notifications", FALSE);
+        else if (on)
+            g_settings_set_boolean(settings, "enable-notifications", TRUE);
+    }
+    g_settings_sync();
+    g_object_unref(settings);
+    Q_EMIT notificationsChanged(appId);
+}

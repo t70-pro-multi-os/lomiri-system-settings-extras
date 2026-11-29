@@ -6,7 +6,6 @@ Build-Depends: debhelper-compat (= 13),
                cmake,
                gettext,
                libglib2.0-dev,
-               libpulse-dev,
                libsnapd-qt-dev,
                libtrust-store-dev,
                pkgconf,
@@ -30,12 +29,11 @@ Description: More pages for Lomiri System Settings
  .
   - Keyboard: the row of PC keys (Esc, Tab, Ctrl, Alt, F1 to F12, arrows),
     the keyboard height and the split layout.
-  - Sound details: where media plays (speaker, headphones, USB or
-    Bluetooth) and the volume of media, calls, ringtones and notifications,
-    and alarms, as Android's sound settings have them.
   - App permissions: camera, microphone, location, files, network,
     Bluetooth, contacts, calendar and running in the background, for
-    click apps, snaps and Flatpak apps, by app or by permission.
+    click apps, snaps and Flatpak apps, by app or by permission; for each
+    app its notifications and everything it can use (a click app's
+    AppArmor policy groups, a snap's plugs, a Flatpak app's sandbox).
   - DNS: name servers for every network (Cloudflare, Google, Quad9,
     AdGuard or your own) in place of the network's.
   - Location services: Wi-Fi and mobile network location on or off.

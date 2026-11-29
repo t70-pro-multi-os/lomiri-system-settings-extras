@@ -69,9 +69,27 @@ public:
     Q_INVOKABLE bool backgroundAllowed(const QString &appId) const;
     Q_INVOKABLE void setBackgroundAllowed(const QString &appId, bool allowed);
 
+    // Everything the app asks for, as installed: a click app's AppArmor
+    // policy groups (and extra paths), a snap's plugs, a Flatpak app's
+    // sandbox permissions. [{ kind: "group" | "path-read" | "path-write" |
+    // "plug" | "flatpak", name, detail, state: "granted" | "not-granted" |
+    // the permissions() states, changeable }]; for a click app that is not
+    // confined, one entry of kind "unconfined".
+    Q_INVOKABLE QVariantList requested(const QString &appId);
+    // Connects or disconnects one of a snap's plugs.
+    Q_INVOKABLE void setPlugConnected(const QString &appId, const QString &plug, bool connected);
+
+    // The app's notification settings, which Lomiri's notification service
+    // (lomiri-push-service: notifications posted through it, as click apps
+    // do) follows: { supported, enabled, sounds, vibrations, bubbles, list }.
+    Q_INVOKABLE QVariantMap notifications(const QString &appId) const;
+    // key: "enabled", "sounds", "vibrations", "bubbles" or "list".
+    Q_INVOKABLE void setNotification(const QString &appId, const QString &key, bool on);
+
 Q_SIGNALS:
     void appsChanged();
     void permissionsChanged(const QString &appId);
+    void notificationsChanged(const QString &appId);
     // A change that needs snapd or the portal failed (or was cancelled at
     // the password prompt).
     void changeFailed(const QString &appId, const QString &key, const QString &message);

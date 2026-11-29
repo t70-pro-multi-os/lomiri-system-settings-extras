@@ -34,6 +34,8 @@ ItemPage {
     title: app ? app.name : ""
 
     property var permissions: []
+    property var requested: []
+    property var notifications: ({ supported: false })
     property bool background: false
     property string failure: ""
 
@@ -41,6 +43,8 @@ ItemPage {
         // As Android, only what the app asks for: "never" is a permission
         // the app's policy does not have and cannot be given here.
         permissions = backend.permissions(app.id).filter(function (p) { return p.state !== "never" });
+        requested = backend.requested(app.id);
+        notifications = backend.notifications(app.id);
         background = backend.backgroundAllowed(app.id);
     }
     Component.onCompleted: reload()
@@ -48,8 +52,18 @@ ItemPage {
     Connections {
         target: page.backend
         onPermissionsChanged: if (appId === page.app.id) page.reload()
+        onNotificationsChanged: if (appId === page.app.id) page.notifications = page.backend.notifications(page.app.id)
         onChangeFailed: if (appId === page.app.id) page.failure = Labels.permission(page.tr, key)
     }
+
+    // The ways the app may notify, as System Settings' Notifications page
+    // has them for an app.
+    readonly property var notificationWays: [
+        { key: "sounds", label: tr("Sound") },
+        { key: "vibrations", label: tr("Vibration") },
+        { key: "bubbles", label: tr("Notification bubbles") },
+        { key: "list", label: tr("Notification list") }
+    ]
 
     Flickable {
         anchors.fill: parent
@@ -111,6 +125,68 @@ ItemPage {
             }
 
             ListItem.Header {
+                text: page.tr("Notifications")
+            }
+            ListItem.Standard {
+                objectName: "notificationsEnabled"
+                visible: page.notifications.supported
+                text: page.tr("Show notifications")
+                control: Switch {
+                    checked: page.notifications.enabled === true
+                    onTriggered: page.backend.setNotification(page.app.id, "enabled", checked)
+                }
+            }
+            Repeater {
+                model: page.notifications.supported ? page.notificationWays : []
+                delegate: ListItem.Standard {
+                    objectName: "notifications_" + modelData.key
+                    text: modelData.label
+                    enabled: page.notifications.enabled === true
+                    control: Switch {
+                        checked: page.notifications[modelData.key] === true
+                        onTriggered: page.backend.setNotification(page.app.id, modelData.key, checked)
+                    }
+                }
+            }
+            ListItem.Caption {
+                visible: !page.notifications.supported
+                text: page.tr("The notifications of snaps and Flatpak apps cannot be turned off here yet, only those of Ubuntu Touch apps.")
+            }
+
+            ListItem.Header {
+                text: page.tr("Everything this app can use")
+            }
+            Repeater {
+                model: page.requested
+                delegate: LC.ListItem {
+                    objectName: "requested_" + index
+                    height: requestedLayout.height + (divider.visible ? divider.height : 0)
+                    LC.ListItemLayout {
+                        id: requestedLayout
+                        title.text: Labels.requested(page.tr, modelData)
+                        subtitle.text: Labels.requestedState(page.tr, modelData)
+                                       + (modelData.detail ? " · " + modelData.detail : "")
+                        Switch {
+                            LC.SlotsLayout.position: LC.SlotsLayout.Trailing
+                            visible: modelData.changeable
+                            checked: modelData.state === "granted" || modelData.state === "allowed"
+                            onTriggered: {
+                                page.failure = "";
+                                if (modelData.kind === "plug")
+                                    page.backend.setPlugConnected(page.app.id, modelData.plug, checked);
+                                else
+                                    page.backend.setPermission(page.app.id, modelData.name, checked);
+                            }
+                        }
+                    }
+                }
+            }
+            ListItem.Caption {
+                visible: page.requested.length === 0
+                text: page.tr("This app asks for nothing more than an app always has.")
+            }
+
+            ListItem.Header {
                 text: page.tr("Other")
             }
             ListItem.Standard {
@@ -122,11 +198,6 @@ ItemPage {
             }
             ListItem.Caption {
                 text: page.tr("Keeps the app running when it is not on screen, instead of pausing it. It uses more battery.")
-            }
-            ListItem.Standard {
-                text: page.tr("Notifications")
-                progression: true
-                onClicked: Qt.openUrlExternally("settings:///system/notifications")
             }
         }
     }
