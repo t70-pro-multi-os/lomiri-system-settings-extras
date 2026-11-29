@@ -1,5 +1,7 @@
 lomiri-system-settings-extras (0.7) unstable; urgency=medium
 
+  * The Saved networks page is gone: System Settings' Wi-Fi, Ethernet and
+    Cellular pages have each network's settings now.
   * The Sound details page and T70.Sound are gone: System Settings' Sound
     page has them now, with the apps playing sound.
   * App permissions: an app's page has its notification settings (show
