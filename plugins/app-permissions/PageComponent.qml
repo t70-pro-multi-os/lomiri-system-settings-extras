@@ -38,6 +38,20 @@ ItemPage {
         id: backend
     }
 
+    // settings:///system/app-permissions?app=APP_ID (Lomiri's "App info").
+    onPushedOntoStack: {
+        if (pluginOptions && pluginOptions['app']) {
+            var id = backend.findApp(pluginOptions['app']);
+            for (var i = 0; id !== "" && i < backend.apps.length; i++) {
+                if (backend.apps[i].id === id) {
+                    pageStack.addPageToNextColumn(root, Qt.resolvedUrl("AppPage.qml"),
+                                                  { app: backend.apps[i], backend: backend });
+                    break;
+                }
+            }
+        }
+    }
+
     Flickable {
         anchors.fill: parent
         contentHeight: column.height

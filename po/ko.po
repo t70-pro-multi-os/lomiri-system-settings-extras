@@ -492,3 +492,11 @@ msgstr "시스템 설정 파일"
 
 msgid "Downloads"
 msgstr "다운로드"
+
+#: plugins/app-permissions/Labels.js
+msgid "AppImage"
+msgstr "AppImage"
+
+#: plugins/app-permissions/Labels.js
+msgid "Desktop app"
+msgstr "데스크톱 앱"
