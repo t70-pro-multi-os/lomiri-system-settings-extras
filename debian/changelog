@@ -1,3 +1,20 @@
+lomiri-system-settings-extras (0.8) unstable; urgency=medium
+
+  * The proxy of the network in use, as Android applies a network's proxy:
+    a session service follows NetworkManager's primary connection (under a
+    VPN without a proxy, the network beneath it) and the changes of its
+    profile, where System Settings' network page keeps the proxy (a PAC URL
+    in NetworkManager's proxy setting, a manual proxy in the profile's user
+    data org.t70pro.proxy.*), and writes it to GSettings
+    org.gnome.system.proxy and to the systemd user manager's and D-Bus
+    activation's environment (http_proxy, https_proxy, ftp_proxy, no_proxy
+    and upper case; auto_proxy for a PAC URL), for apps started afterwards.
+  * A NetworkManager dispatcher script gives a running Waydroid's Android
+    the same proxy (its global http_proxy).
+  * Depends on gir1.2-nm-1.0 and gsettings-desktop-schemas.
+
+ -- lexia lim <limlexia@gmail.com>  Sun, 29 Nov 2026 13:30:00 +0900
+
 lomiri-system-settings-extras (0.7) unstable; urgency=medium
 
   * The Saved networks page is gone: System Settings' Wi-Fi, Ethernet and

@@ -1,0 +1,50 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""NetworkManager dispatcher script: Waydroid's Android gets the proxy of the
+network in use (t70proxy), as its global HTTP proxy, while its container
+runs. Android follows the "http_proxy" global setting at once ("host:port",
+":0" for none); it has no form of it for a bypass list or a PAC URL, so a
+PAC proxy is none for Android apps.
+
+The session's apps get the proxy from lomiri-system-settings-extras' proxy
+service; this runs as root, for the container (waydroid shell).
+"""
+
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, "/usr/libexec/lomiri-system-settings-extras")
+
+EVENTS = {"up", "down", "reapply", "vpn-up", "vpn-down", "dhcp4-change", "dhcp6-change"}
+LXC = "/var/lib/waydroid/lxc"
+
+
+def main():
+    event = sys.argv[2] if len(sys.argv) > 2 else ""
+    if event not in EVENTS or not os.path.isdir(LXC):
+        return
+    try:
+        state = subprocess.run(["lxc-info", "-P", LXC, "-n", "waydroid", "-sH"],
+                               capture_output=True, text=True, timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return
+    # Not a stopped or frozen one: waydroid shell would wake it.
+    if state != "RUNNING":
+        return
+    import t70proxy
+    proxy, _ = t70proxy.effective(t70proxy.NM.Client.new(None))
+    if proxy["mode"] == "manual":
+        host = proxy["host"]
+        value = "%s:%d" % ("[%s]" % host if ":" in host else host, proxy["port"])
+    else:
+        value = ":0"
+    try:
+        subprocess.run(["waydroid", "shell", "--", "settings", "put", "global", "http_proxy", value],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+if __name__ == "__main__":
+    main()

@@ -58,6 +58,20 @@ install(CODE "file(MAKE_DIRECTORY \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/sy
 execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink ../lomiri-system-settings-extras-stay-awake.service
     \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/systemd/user/graphical-session.target.wants/lomiri-system-settings-extras-stay-awake.service\")")
 
+# The proxy of the network in use (System Settings keeps one per network):
+# the proxy session service writes it to GSettings and the session's
+# environment; the dispatcher script gives it to Waydroid's Android.
+install(PROGRAMS daemon/proxy
+    DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/lomiri-system-settings-extras)
+install(FILES daemon/t70proxy.py
+    DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/lomiri-system-settings-extras)
+install(FILES daemon/lomiri-system-settings-extras-proxy.service
+    DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/user)
+install(CODE "execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink ../lomiri-system-settings-extras-proxy.service
+    \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/systemd/user/graphical-session.target.wants/lomiri-system-settings-extras-proxy.service\")")
+install(PROGRAMS daemon/90-t70pro-waydroid-proxy
+    DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/NetworkManager/dispatcher.d)
+
 # Translations
 file(GLOB po_files po/*.po)
 foreach(po ${po_files})

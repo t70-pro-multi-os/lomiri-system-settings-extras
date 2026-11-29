@@ -1,0 +1,12 @@
+[Unit]
+Description=Apply the proxy of the network in use (System Settings, per network)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/libexec/lomiri-system-settings-extras/proxy
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=graphical-session.target
