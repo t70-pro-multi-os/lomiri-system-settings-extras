@@ -32,6 +32,7 @@ ItemPage {
     function tr(text) { return i18n.dtr(domain, text) }
 
     title: app ? app.name : ""
+    flickable: flick
 
     property var permissions: []
     property var requested: []
@@ -48,6 +49,47 @@ ItemPage {
         background = backend.backgroundAllowed(app.id);
     }
     Component.onCompleted: reload()
+
+    // What the app opens by default (System Settings' Default apps), from
+    // the URL dispatcher without waiting: the backend answers from what it
+    // knows and says changed() when the rest arrives.
+    readonly property var defaultKinds: [
+        { schemes: ["http", "https"], label: tr("Web links") },
+        { schemes: ["mailto"], label: tr("Email") },
+        { schemes: ["tel"], label: tr("Phone calls") },
+        { schemes: ["sms"], label: tr("Messages") },
+        { schemes: ["geo"], label: tr("Maps") }
+    ]
+    property var defaultApps: null
+    property int defaultsRevision: 0
+    readonly property var defaultFor: {
+        defaultsRevision;
+        if (!defaultApps || !app)
+            return [];
+        var desktopId = app.id + ".desktop";
+        var labels = [];
+        for (var i = 0; i < defaultKinds.length; i++) {
+            if (defaultApps.current(defaultKinds[i].schemes[0]).desktopId === desktopId)
+                labels.push(defaultKinds[i].label);
+        }
+        return labels;
+    }
+    Component.onDestruction: if (defaultApps) defaultApps.destroy()
+    Timer {
+        // After the page shows, so that it never waits for the module.
+        interval: 0
+        running: true
+        onTriggered: {
+            try {
+                page.defaultApps = Qt.createQmlObject(
+                    "import Lomiri.SystemSettings.DefaultApps 1.0; DefaultApps {}", page);
+                page.defaultApps.changed.connect(function () { page.defaultsRevision++; });
+            } catch (e) {
+                page.defaultApps = null;  // System Settings without Default apps
+            }
+        }
+    }
+    readonly property var defaultAppsPlugin: pluginManager ? pluginManager.getByName("default-apps") : null
 
     Connections {
         target: page.backend
@@ -66,6 +108,7 @@ ItemPage {
     ]
 
     Flickable {
+        id: flick
         anchors.fill: parent
         contentHeight: column.height
         boundsBehavior: contentHeight > page.height ? Flickable.DragAndOvershootBounds
@@ -82,6 +125,17 @@ ItemPage {
                 text: page.app.name
                 subText: Labels.kind(page.tr, page.app.kind)
                 highlightWhenPressed: false
+            }
+
+            ListItem.Subtitled {
+                objectName: "defaultFor"
+                visible: page.defaultFor.length > 0
+                text: page.tr("Opens by default")
+                subText: page.defaultFor.join(", ")
+                progression: page.defaultAppsPlugin !== null
+                onClicked: if (page.defaultAppsPlugin)
+                    pageStack.addPageToNextColumn(page, page.defaultAppsPlugin.pageComponent,
+                                                  { plugin: page.defaultAppsPlugin, pluginManager: page.pluginManager })
             }
 
             ListItem.Header {

@@ -45,6 +45,8 @@ class AppPermissions : public QObject
     Q_OBJECT
     // [{ id, name, icon, kind: "click" | "snap" | "flatpak" }], by name.
     Q_PROPERTY(QVariantList apps READ apps NOTIFY appsChanged)
+    // Whether the app list is being read (on a worker thread).
+    Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged)
     // The permission keys, in the order to show them.
     Q_PROPERTY(QStringList permissionKeys READ permissionKeys CONSTANT)
 
@@ -53,6 +55,7 @@ public:
     ~AppPermissions() override;
 
     QVariantList apps() const { return m_apps; }
+    bool loading() const { return m_loading; }
     QStringList permissionKeys() const;
 
     Q_INVOKABLE void refresh();
@@ -91,6 +94,7 @@ public:
 
 Q_SIGNALS:
     void appsChanged();
+    void loadingChanged();
     void permissionsChanged(const QString &appId);
     void notificationsChanged(const QString &appId);
     // A change that needs snapd or the portal failed (or was cancelled at
@@ -109,6 +113,8 @@ private:
     void setFlatpakPermission(const QVariantMap &app, const QString &key, bool allowed);
 
     QVariantList m_apps;
+    bool m_loading = false;
+    bool m_refreshAgain = false;
     QSnapdClient *m_snapd = nullptr;
 };
 

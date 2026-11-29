@@ -24,12 +24,14 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QFutureWatcher>
 #include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSet>
 #include <QStandardPaths>
+#include <QtConcurrent/QtConcurrentRun>
 
 #include <core/trust/resolve.h>
 #include <core/trust/store.h>
@@ -342,9 +344,10 @@ bool shownInLomiri(GKeyFile *file)
     }
     return shown;
 }
-} // namespace
 
-void AppPermissions::refresh()
+// The apps, read from their desktop files: plain file reading, run on a
+// worker thread so that the Apps page never waits for it.
+QVariantList scanApps()
 {
     const QString home = QDir::homePath();
     // "local": click apps (pkg_app_version.desktop), AppImages (X-T70-AppImage,
@@ -425,8 +428,31 @@ void AppPermissions::refresh()
         return a.toMap().value(QStringLiteral("name")).toString().localeAwareCompare(
                    b.toMap().value(QStringLiteral("name")).toString()) < 0;
     });
-    m_apps = apps;
-    Q_EMIT appsChanged();
+    return apps;
+}
+} // namespace
+
+void AppPermissions::refresh()
+{
+    if (m_loading) {
+        m_refreshAgain = true;
+        return;
+    }
+    m_loading = true;
+    Q_EMIT loadingChanged();
+    auto *watcher = new QFutureWatcher<QVariantList>(this);
+    connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher]() {
+        m_apps = watcher->result();
+        watcher->deleteLater();
+        m_loading = false;
+        Q_EMIT appsChanged();
+        Q_EMIT loadingChanged();
+        if (m_refreshAgain) {
+            m_refreshAgain = false;
+            refresh();
+        }
+    });
+    watcher->setFuture(QtConcurrent::run(scanApps));
 }
 
 QVariantMap AppPermissions::appById(const QString &appId) const

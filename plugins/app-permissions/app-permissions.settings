@@ -1,6 +1,6 @@
 {
-    "icon": "security-alert",
-    "name": "App permissions",
+    "icon": "stock_application",
+    "name": "Apps",
     "translations": "lomiri-system-settings-extras",
     "category": "system",
     "priority": 4,
@@ -18,7 +18,15 @@
         "calendar",
         "background",
         "snap",
-        "flatpak"
+        "flatpak",
+        "apps",
+        "application",
+        "default",
+        "browser",
+        "email",
+        "links",
+        "notifications",
+        "installed"
     ],
     "has-dynamic-keywords": false,
     "has-dynamic-visibility": false,

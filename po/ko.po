@@ -500,3 +500,40 @@ msgstr "AppImage"
 #: plugins/app-permissions/Labels.js
 msgid "Desktop app"
 msgstr "데스크톱 앱"
+
+#: plugins/app-permissions/app-permissions.settings
+#: plugins/app-permissions/PageComponent.qml
+msgid "Apps"
+msgstr "앱"
+
+#: plugins/app-permissions/PageComponent.qml
+msgid "Default apps"
+msgstr "기본 앱"
+
+#: plugins/app-permissions/PageComponent.qml
+msgid "Browser, email, phone calls, messages and maps"
+msgstr "브라우저, 이메일, 전화, 메시지, 지도"
+
+#: plugins/app-permissions/AppPage.qml
+msgid "Opens by default"
+msgstr "기본으로 여는 것"
+
+#: plugins/app-permissions/AppPage.qml
+msgid "Web links"
+msgstr "웹 링크"
+
+#: plugins/app-permissions/AppPage.qml
+msgid "Email"
+msgstr "이메일"
+
+#: plugins/app-permissions/AppPage.qml
+msgid "Phone calls"
+msgstr "전화"
+
+#: plugins/app-permissions/AppPage.qml
+msgid "Messages"
+msgstr "메시지"
+
+#: plugins/app-permissions/AppPage.qml
+msgid "Maps"
+msgstr "지도"

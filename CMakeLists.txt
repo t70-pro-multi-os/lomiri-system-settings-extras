@@ -6,7 +6,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt5 REQUIRED COMPONENTS Core DBus Qml)
+find_package(Qt5 REQUIRED COMPONENTS Concurrent Core DBus Qml)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(APPS REQUIRED IMPORTED_TARGET snapd-qt-2 trust-store gio-2.0)
 find_program(MSGFMT msgfmt REQUIRED)
@@ -30,7 +30,7 @@ add_library(t70apps MODULE
     modules/T70/Apps/plugin.cpp
     modules/T70/Apps/apppermissions.cpp
 )
-target_link_libraries(t70apps PRIVATE Qt5::Core Qt5::DBus Qt5::Qml PkgConfig::APPS)
+target_link_libraries(t70apps PRIVATE Qt5::Concurrent Qt5::Core Qt5::DBus Qt5::Qml PkgConfig::APPS)
 install(TARGETS t70apps DESTINATION ${PRIVATE_MODULE_DIR}/T70/Apps)
 install(FILES modules/T70/Apps/qmldir DESTINATION ${PRIVATE_MODULE_DIR}/T70/Apps)
 

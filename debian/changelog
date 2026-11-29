@@ -1,3 +1,13 @@
+lomiri-system-settings-extras (1.0) unstable; urgency=medium
+
+  * App permissions becomes Apps, as Android's Settings > Apps: Default apps
+    (System Settings' page) at the top, then every installed app with its
+    permissions, notifications and everything it can use, or the apps by
+    permission. An app's page says what it opens by default. The app list
+    is read on a worker thread, so the page shows at once.
+
+ -- lexia lim <limlexia@gmail.com>  Sun, 29 Nov 2026 16:40:00 +0900
+
 lomiri-system-settings-extras (0.9) unstable; urgency=medium
 
   * The Keyboard page is gone: System Settings' Language & Text page has

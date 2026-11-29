@@ -32,6 +32,7 @@ ItemPage {
     function tr(text) { return i18n.dtr(domain, text) }
 
     title: Labels.permission(tr, key)
+    flickable: flick
 
     property var apps: []
     function reload() { apps = backend.appsWithPermission(key) }
@@ -43,6 +44,7 @@ ItemPage {
     }
 
     Flickable {
+        id: flick
         anchors.fill: parent
         contentHeight: column.height
         boundsBehavior: contentHeight > page.height ? Flickable.DragAndOvershootBounds
