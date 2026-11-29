@@ -314,14 +314,48 @@ QStringList AppPermissions::permissionKeys() const
     return keys;
 }
 
+namespace {
+// A desktop app the Lomiri app drawer shows: an application, not hidden, not
+// kept from Lomiri by OnlyShowIn or NotShowIn.
+bool shownInLomiri(GKeyFile *file)
+{
+    gchar *type = g_key_file_get_string(file, "Desktop Entry", "Type", nullptr);
+    const bool application = type && QByteArray(type) == "Application";
+    g_free(type);
+    if (!application || g_key_file_get_boolean(file, "Desktop Entry", "Hidden", nullptr))
+        return false;
+    gchar **only = g_key_file_get_string_list(file, "Desktop Entry", "OnlyShowIn", nullptr, nullptr);
+    bool shown = true;
+    if (only) {
+        shown = false;
+        for (gchar **d = only; *d; ++d)
+            if (QByteArray(*d) == "Lomiri")
+                shown = true;
+        g_strfreev(only);
+    }
+    gchar **notShown = g_key_file_get_string_list(file, "Desktop Entry", "NotShowIn", nullptr, nullptr);
+    if (notShown) {
+        for (gchar **d = notShown; *d; ++d)
+            if (QByteArray(*d) == "Lomiri")
+                shown = false;
+        g_strfreev(notShown);
+    }
+    return shown;
+}
+} // namespace
+
 void AppPermissions::refresh()
 {
     const QString home = QDir::homePath();
+    // "local": click apps (pkg_app_version.desktop), AppImages (X-T70-AppImage,
+    // t70-appimage's entries) and the user's own desktop apps; "desktop": the
+    // system's desktop apps (debs), which run unconfined.
     const QList<QPair<QString, QString>> dirs = {
-        {home + QStringLiteral("/.local/share/applications"), QStringLiteral("click")},
+        {home + QStringLiteral("/.local/share/applications"), QStringLiteral("local")},
         {QStringLiteral("/var/lib/snapd/desktop/applications"), QStringLiteral("snap")},
         {home + QStringLiteral("/.local/share/flatpak/exports/share/applications"), QStringLiteral("flatpak")},
         {QStringLiteral("/var/lib/flatpak/exports/share/applications"), QStringLiteral("flatpak")},
+        {QStringLiteral("/usr/share/applications"), QStringLiteral("desktop")},
     };
     QVariantList apps;
     QSet<QString> seen;
@@ -336,9 +370,21 @@ void AppPermissions::refresh()
                 continue;
             }
             QVariantMap app;
-            const QString kind = dir.second;
+            QString kind = dir.second;
             QString id = info.completeBaseName();
             QString owner;  // package, snap or Flatpak app id
+            if (kind == QLatin1String("local")) {
+                if (g_key_file_has_key(file, "Desktop Entry", "X-T70-AppImage", nullptr))
+                    kind = QStringLiteral("appimage");
+                else if (id.count(QLatin1Char('_')) >= 2)
+                    kind = QStringLiteral("click");
+                else
+                    kind = QStringLiteral("desktop");
+            }
+            if (kind == QLatin1String("desktop") && !shownInLomiri(file)) {
+                g_key_file_free(file);
+                continue;
+            }
             if (kind == QLatin1String("click")) {
                 // pkg_app_version.desktop, written by click's desktop hook.
                 if (id.count(QLatin1Char('_')) < 2) {
@@ -351,10 +397,14 @@ void AppPermissions::refresh()
                 owner = keyFileString(file, "X-SnapInstanceName");
                 if (owner.isEmpty())
                     owner = id.section(QLatin1Char('_'), 0, 0);
-            } else {
+            } else if (kind == QLatin1String("flatpak")) {
                 owner = keyFileString(file, "X-Flatpak");
                 if (owner.isEmpty())
                     owner = id;
+            } else {
+                // AppImages and desktop apps: the desktop file id, which is
+                // lomiri-app-launch's APP_ID for them.
+                owner = id;
             }
             // One entry per click package, snap or Flatpak app.
             if (seen.contains(kind + QLatin1Char(':') + owner)) {
@@ -385,6 +435,25 @@ QVariantMap AppPermissions::appById(const QString &appId) const
         if (app.toMap().value(QStringLiteral("id")).toString() == appId)
             return app.toMap();
     return QVariantMap();
+}
+
+QString AppPermissions::findApp(const QString &appId) const
+{
+    // The desktop file id; lomiri-app-launch's short id of a click app
+    // (pkg_app, no version); a snap, Flatpak or package name.
+    for (const QVariant &v : m_apps) {
+        const QVariantMap app = v.toMap();
+        const QString id = app.value(QStringLiteral("id")).toString();
+        if (id == appId)
+            return id;
+    }
+    for (const QVariant &v : m_apps) {
+        const QVariantMap app = v.toMap();
+        const QString id = app.value(QStringLiteral("id")).toString();
+        if (id.startsWith(appId + QLatin1Char('_')) || app.value(QStringLiteral("owner")).toString() == appId)
+            return id;
+    }
+    return QString();
 }
 
 QVariantList AppPermissions::permissions(const QString &appId)
@@ -783,6 +852,12 @@ QVariantList AppPermissions::requested(const QString &appId)
         return result;
     }
 
+    if (kind == QLatin1String("appimage") || kind == QLatin1String("desktop")) {
+        // Not confined: it can use everything the user can.
+        result << requestedEntry(QStringLiteral("unconfined"), QString(), QStringLiteral("granted"), false);
+        return result;
+    }
+
     if (kind == QLatin1String("flatpak")) {
         const QString flatpakId = app.value(QStringLiteral("owner")).toString();
         if (flatpakAppDir(flatpakId).isEmpty())
@@ -823,19 +898,25 @@ namespace {
 const char notificationSchema[] = "com.lomiri.notifications.settings";
 
 // The settings lomiri-push-service reads for a click app (package and app
-// name: /com/lomiri/NotificationSettings/<package>/<app>/).
+// name: /com/lomiri/NotificationSettings/<package>/<app>/), and Lomiri's
+// notification server for the apps that notify it directly: snaps, Flatpak
+// apps, AppImages and desktop apps under .../dpkg/<snap name, Flatpak id or
+// desktop file id>/, as System Settings keeps apps that are not clicks.
 GSettings *notificationSettings(const QVariantMap &app)
 {
-    if (app.value(QStringLiteral("kind")).toString() != QLatin1String("click"))
+    const QString kind = app.value(QStringLiteral("kind")).toString();
+    const QString owner = app.value(QStringLiteral("owner")).toString();
+    if (kind.isEmpty() || owner.isEmpty() || owner.contains(QLatin1Char('/')))
         return nullptr;
     GSettingsSchemaSource *source = g_settings_schema_source_get_default();
     GSettingsSchema *schema = source ? g_settings_schema_source_lookup(source, notificationSchema, TRUE) : nullptr;
     if (!schema)
         return nullptr;
     g_settings_schema_unref(schema);
-    const QByteArray path = QStringLiteral("/com/lomiri/NotificationSettings/%1/%2/")
-                                .arg(app.value(QStringLiteral("owner")).toString(),
-                                     app.value(QStringLiteral("appName")).toString())
+    const QByteArray path = (kind == QLatin1String("click")
+                                 ? QStringLiteral("/com/lomiri/NotificationSettings/%1/%2/")
+                                       .arg(owner, app.value(QStringLiteral("appName")).toString())
+                                 : QStringLiteral("/com/lomiri/NotificationSettings/dpkg/%1/").arg(owner))
                                 .toUtf8();
     return g_settings_new_with_path(notificationSchema, path.constData());
 }

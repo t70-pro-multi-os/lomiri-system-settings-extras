@@ -61,6 +61,9 @@ public:
     //   "ask"                    not answered yet; asked on first use
     //   "always", "never"        fixed when the app was installed
     // Keys the app has no use for are left out.
+    // The app list's id for an app id from elsewhere (Lomiri: pkg_app,
+    // a desktop file id, a snap name), or empty.
+    Q_INVOKABLE QString findApp(const QString &appId) const;
     Q_INVOKABLE QVariantList permissions(const QString &appId);
     // Apps using a permission: [{ id, name, icon, kind, state, changeable }].
     Q_INVOKABLE QVariantList appsWithPermission(const QString &key);

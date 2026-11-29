@@ -1,3 +1,13 @@
+lomiri-system-settings-extras (0.8) unstable; urgency=medium
+
+  * App permissions: notification settings for snaps, Flatpak apps,
+    AppImages and desktop apps (.../NotificationSettings/dpkg/<id>/, which
+    the Lomiri notification server now applies); AppImages and desktop
+    apps are listed; settings:///system/app-permissions?app=APP_ID opens
+    an app.
+
+ -- lexia lim <limlexia@gmail.com>  Sun, 29 Nov 2026 13:27:45 +0900
+
 lomiri-system-settings-extras (0.7) unstable; urgency=medium
 
   * The Saved networks page is gone: System Settings' Wi-Fi, Ethernet and

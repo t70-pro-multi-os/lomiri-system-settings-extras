@@ -36,6 +36,8 @@ function kind(tr, kind) {
     case "click": return tr("Ubuntu Touch app");
     case "snap": return tr("Snap");
     case "flatpak": return tr("Flatpak");
+    case "appimage": return tr("AppImage");
+    case "desktop": return tr("Desktop app");
     }
     return kind;
 }
