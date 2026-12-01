@@ -14,7 +14,6 @@ Modules, session services and scripts for System Settings' own pages:
 | module `Lomiri.SystemSettings.Extras.System` | Location's network location: lomiri-location-service's `DoesReportCellAndWifiIds`, which the BeaconDB network location provider follows |
 | `stay-awake` | Battery's "Stay awake while charging": holds repowerd's display-on request while power is in |
 | `proxy` | The proxy of the network in use (NetworkManager's primary connection; under a VPN without one, the network beneath it), as System Settings' network page keeps it per network (NetworkManager's proxy setting for a PAC URL; the profile's user data `com.lomiri.system-settings.proxy.*` for a manual proxy; keys an earlier version wrote under another namespace are still read): GSettings `org.gnome.system.proxy`, and the systemd user manager's and D-Bus activation's environment (`http_proxy`, `https_proxy`, `ftp_proxy`, `no_proxy`, upper case too; `auto_proxy` for a PAC URL) |
-| `90-waydroid-http-proxy` | NetworkManager dispatcher script: the same proxy as a running Waydroid's Android global `http_proxy` |
 
 Which apps follow which (on Lomiri, whose desktop name is not GNOME's):
 

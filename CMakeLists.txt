@@ -66,7 +66,8 @@ execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink ../lomiri-system-sett
 
 # The proxy of the network in use (System Settings keeps one per network):
 # the proxy session service writes it to GSettings and the session's
-# environment; the dispatcher script gives it to Waydroid's Android.
+# environment; the waydroid package's dispatcher script gives it to Waydroid's
+# Android, through networkproxy.
 install(PROGRAMS daemon/proxy
     DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/lomiri-system-settings-extras)
 install(FILES daemon/networkproxy.py
@@ -75,8 +76,6 @@ install(FILES daemon/lomiri-system-settings-extras-proxy.service
     DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/user)
 install(CODE "execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink ../lomiri-system-settings-extras-proxy.service
     \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/systemd/user/graphical-session.target.wants/lomiri-system-settings-extras-proxy.service\")")
-install(PROGRAMS daemon/90-waydroid-http-proxy
-    DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/NetworkManager/dispatcher.d)
 
 # Translations
 file(GLOB po_files po/*.po)

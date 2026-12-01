@@ -21,7 +21,8 @@ and writes the proxy where Linux apps look for it:
     environment module, curl, wget and Python.
 
 Apps already running keep the proxy they started with. Waydroid's Android
-gets it from the NetworkManager dispatcher script 90-waydroid-http-proxy.
+gets it from the NetworkManager dispatcher script 90-waydroid-http-proxy
+# (installed by the waydroid package; it reads networkproxy).
 
   proxy            follow (the session service)
   proxy --once     apply once and exit
