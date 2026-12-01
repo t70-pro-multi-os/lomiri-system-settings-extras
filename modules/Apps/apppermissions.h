@@ -14,8 +14,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef T70_APPPERMISSIONS_H
-#define T70_APPPERMISSIONS_H
+#ifndef EXTRAS_APPPERMISSIONS_H
+#define EXTRAS_APPPERMISSIONS_H
 
 #include <QObject>
 #include <QVariantList>

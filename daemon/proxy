@@ -4,7 +4,7 @@
 
 Android applies a network's proxy to apps as soon as the network is in use.
 This session service follows NetworkManager's primary connection and the
-changes of its profile (t70proxy has how System Settings keeps the proxy)
+changes of its profile (networkproxy has how System Settings keeps the proxy)
 and writes the proxy where Linux apps look for it:
 
   - GSettings org.gnome.system.proxy (mode, http/https/ftp/socks host and
@@ -21,7 +21,7 @@ and writes the proxy where Linux apps look for it:
     environment module, curl, wget and Python.
 
 Apps already running keep the proxy they started with. Waydroid's Android
-gets it from the NetworkManager dispatcher script 90-t70pro-waydroid-proxy.
+gets it from the NetworkManager dispatcher script 90-waydroid-http-proxy.
 
   proxy            follow (the session service)
   proxy --once     apply once and exit
@@ -32,8 +32,8 @@ import sys
 from gi.repository import Gio, GLib
 
 sys.path.insert(0, "/usr/libexec/lomiri-system-settings-extras")
-import t70proxy  # noqa: E402
-from t70proxy import NM  # noqa: E402
+import networkproxy  # noqa: E402
+from networkproxy import NM  # noqa: E402
 
 SCHEMA = "org.gnome.system.proxy"
 
@@ -57,10 +57,10 @@ def write_gsettings(proxy):
         # An HTTP proxy is not a SOCKS proxy.
         children["socks"].set_string("host", "")
         children["socks"].set_int("port", 0)
-        settings.set_strv("ignore-hosts", t70proxy.LOCAL + [e for e in proxy["exclude"] if e not in t70proxy.LOCAL])
+        settings.set_strv("ignore-hosts", networkproxy.LOCAL + [e for e in proxy["exclude"] if e not in networkproxy.LOCAL])
         settings.set_string("autoconfig-url", "")
     elif mode == "auto":
-        settings.set_strv("ignore-hosts", t70proxy.LOCAL)
+        settings.set_strv("ignore-hosts", networkproxy.LOCAL)
         settings.set_string("autoconfig-url", proxy.get("pac", ""))
     else:
         settings.set_string("autoconfig-url", "")
@@ -69,7 +69,7 @@ def write_gsettings(proxy):
 
 
 def write_environment(bus, proxy):
-    values, unset = t70proxy.environment(proxy)
+    values, unset = networkproxy.environment(proxy)
     try:
         bus.call_sync("org.freedesktop.systemd1", "/org/freedesktop/systemd1",
                       "org.freedesktop.systemd1.Manager", "UnsetAndSetEnvironment",
@@ -122,7 +122,7 @@ class Follower:
 
     def apply(self):
         self.pending = 0
-        proxy, network = t70proxy.effective(self.client)
+        proxy, network = networkproxy.effective(self.client)
         key = tuple(sorted((k, tuple(v) if isinstance(v, list) else v) for k, v in proxy.items()))
         if key != self.applied:
             self.applied = key

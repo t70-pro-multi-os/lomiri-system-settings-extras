@@ -5,10 +5,14 @@ Maintainer: lexia lim <limlexia@gmail.com>
 Build-Depends: debhelper-compat (= 13),
                cmake,
                gettext,
+               gir1.2-nm-1.0 <!nocheck>,
                libglib2.0-dev,
+               libsnapd-glib-dev,
                libsnapd-qt-dev,
                libtrust-store-dev,
                pkgconf,
+               python3-gi <!nocheck>,
+               python3:any <!nocheck>,
                qtbase5-dev,
                qtdeclarative5-dev
 Standards-Version: 4.7.0
@@ -16,7 +20,7 @@ Rules-Requires-Root: no
 
 Package: lomiri-system-settings-extras
 Architecture: any
-Depends: lomiri-system-settings,
+Depends: lomiri-system-settings (>= 1.5.0+0~20261129100033.512+ubports26.04.1~1.gbp0c0472+t70pro18),
          lomiri-keyboard-data (>= 1.2.0+0~20261114081418.164+ubports26.04.1~1.gbp7a18f3+t70pro1),
          python3,
          python3-dbus,

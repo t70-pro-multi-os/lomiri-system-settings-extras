@@ -242,11 +242,11 @@ msgstr "이 권한을 쓰는 앱이 없습니다."
 msgid "Stay awake while charging"
 msgstr "충전 중 화면 켜 두기"
 
-#: lomiri-system-settings (T70: Battery, Location)
+#: lomiri-system-settings (Battery, Location)
 msgid "Using GPS, Wi-Fi and mobile network info (faster, also indoors).<br>Nearby Wi-Fi access points and cell towers are looked up at BeaconDB, only while an app asks for the location."
 msgstr "GPS, Wi-Fi, 모바일 네트워크 정보 사용(더 빠르고 실내에서도 됨).<br>앱이 위치를 요청할 때만 주변 Wi-Fi 접속 지점과 기지국을 BeaconDB에서 찾습니다."
 
-#: lomiri-system-settings (T70: Battery, Location)
+#: lomiri-system-settings (Battery, Location)
 msgid "Using GPS and Wi-Fi info (faster, also indoors).<br>Nearby Wi-Fi access points are looked up at BeaconDB, only while an app asks for the location."
 msgstr "GPS와 Wi-Fi 정보 사용(더 빠르고 실내에서도 됨).<br>앱이 위치를 요청할 때만 주변 Wi-Fi 접속 지점을 BeaconDB에서 찾습니다."
 

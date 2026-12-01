@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-only
 """NetworkManager dispatcher script: Waydroid's Android gets the proxy of the
-network in use (t70proxy), as its global HTTP proxy, while its container
+network in use (networkproxy), as its global HTTP proxy, while its container
 runs. Android follows the "http_proxy" global setting at once ("host:port",
 ":0" for none); it has no form of it for a bypass list or a PAC URL, so a
 PAC proxy is none for Android apps.
@@ -32,8 +32,8 @@ def main():
     # Not a stopped or frozen one: waydroid shell would wake it.
     if state != "RUNNING":
         return
-    import t70proxy
-    proxy, _ = t70proxy.effective(t70proxy.NM.Client.new(None))
+    import networkproxy
+    proxy, _ = networkproxy.effective(networkproxy.NM.Client.new(None))
     if proxy["mode"] == "manual":
         host = proxy["host"]
         value = "%s:%d" % ("[%s]" % host if ":" in host else host, proxy["port"])

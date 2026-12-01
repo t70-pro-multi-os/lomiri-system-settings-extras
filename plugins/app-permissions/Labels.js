@@ -1,5 +1,5 @@
 .pragma library
-// Names for the permission keys, app kinds and states (T70.Apps).
+// Names for the permission keys, app kinds and states (Lomiri.SystemSettings.Extras.Apps).
 
 function permission(tr, key) {
     switch (key) {
@@ -181,7 +181,7 @@ function flatpak(tr, entry) {
     return value;
 }
 
-// One entry of what an app asks for (T70.Apps requested()).
+// One entry of what an app asks for (Lomiri.SystemSettings.Extras.Apps requested()).
 function requested(tr, entry) {
     switch (entry.kind) {
     case "group": return group(tr, entry.name);

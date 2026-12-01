@@ -25,25 +25,31 @@ foreach(page app-permissions)
     install(FILES ${qml} DESTINATION ${PAGE_DIR}/${page})
 endforeach()
 
-# T70.Apps: the permissions of click apps, snaps and Flatpak apps.
-add_library(t70apps MODULE
-    modules/T70/Apps/plugin.cpp
-    modules/T70/Apps/apppermissions.cpp
-)
-target_link_libraries(t70apps PRIVATE Qt5::Concurrent Qt5::Core Qt5::DBus Qt5::Qml PkgConfig::APPS)
-install(TARGETS t70apps DESTINATION ${PRIVATE_MODULE_DIR}/T70/Apps)
-install(FILES modules/T70/Apps/qmldir DESTINATION ${PRIVATE_MODULE_DIR}/T70/Apps)
+# The private QML modules, Lomiri.SystemSettings.Extras.*, next to System
+# Settings' own Lomiri.SystemSettings.* in its private import path.
+set(EXTRAS_MODULE_DIR ${PRIVATE_MODULE_DIR}/Lomiri/SystemSettings/Extras)
 
-# T70.System: the location service's Wi-Fi and cell network positioning,
-# which System Settings' Location page offers. (Each network's settings are
-# System Settings' own Wi-Fi, Ethernet and Cellular pages.)
-add_library(t70system MODULE
-    modules/T70/System/plugin.cpp
-    modules/T70/System/systemsettings.cpp
+# Lomiri.SystemSettings.Extras.Apps: the permissions of click apps, snaps
+# and Flatpak apps.
+add_library(LomiriSystemSettingsExtrasApps MODULE
+    modules/Apps/plugin.cpp
+    modules/Apps/apppermissions.cpp
 )
-target_link_libraries(t70system PRIVATE Qt5::Core Qt5::DBus Qt5::Qml)
-install(TARGETS t70system DESTINATION ${PRIVATE_MODULE_DIR}/T70/System)
-install(FILES modules/T70/System/qmldir DESTINATION ${PRIVATE_MODULE_DIR}/T70/System)
+target_link_libraries(LomiriSystemSettingsExtrasApps PRIVATE Qt5::Concurrent Qt5::Core Qt5::DBus Qt5::Qml PkgConfig::APPS)
+install(TARGETS LomiriSystemSettingsExtrasApps DESTINATION ${EXTRAS_MODULE_DIR}/Apps)
+install(FILES modules/Apps/qmldir DESTINATION ${EXTRAS_MODULE_DIR}/Apps)
+
+# Lomiri.SystemSettings.Extras.System: the location service's Wi-Fi and cell
+# network positioning, which System Settings' Location page offers. (Each
+# network's settings are System Settings' own Wi-Fi, Ethernet and Cellular
+# pages.)
+add_library(LomiriSystemSettingsExtrasSystem MODULE
+    modules/System/plugin.cpp
+    modules/System/systemsettings.cpp
+)
+target_link_libraries(LomiriSystemSettingsExtrasSystem PRIVATE Qt5::Core Qt5::DBus Qt5::Qml)
+install(TARGETS LomiriSystemSettingsExtrasSystem DESTINATION ${EXTRAS_MODULE_DIR}/System)
+install(FILES modules/System/qmldir DESTINATION ${EXTRAS_MODULE_DIR}/System)
 
 # Settings of the extras' own (stay awake while charging, a switch on System
 # Settings' Battery page) and the stay-awake session service, started with
@@ -63,13 +69,13 @@ execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink ../lomiri-system-sett
 # environment; the dispatcher script gives it to Waydroid's Android.
 install(PROGRAMS daemon/proxy
     DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/lomiri-system-settings-extras)
-install(FILES daemon/t70proxy.py
+install(FILES daemon/networkproxy.py
     DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/lomiri-system-settings-extras)
 install(FILES daemon/lomiri-system-settings-extras-proxy.service
     DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/user)
 install(CODE "execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink ../lomiri-system-settings-extras-proxy.service
     \"\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/systemd/user/graphical-session.target.wants/lomiri-system-settings-extras-proxy.service\")")
-install(PROGRAMS daemon/90-t70pro-waydroid-proxy
+install(PROGRAMS daemon/90-waydroid-http-proxy
     DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/NetworkManager/dispatcher.d)
 
 # Translations
@@ -85,3 +91,12 @@ foreach(po ${po_files})
     install(FILES ${mo} DESTINATION ${CMAKE_INSTALL_LOCALEDIR}/${lang}/LC_MESSAGES)
 endforeach()
 add_custom_target(translations ALL DEPENDS ${mo_files})
+
+# Tests: networkproxy's reading of a profile's proxy, also from the keys an
+# earlier version wrote (python3-gi and libnm's typelib).
+include(CTest)
+if(BUILD_TESTING)
+    add_test(NAME networkproxy
+        COMMAND python3 -B -m unittest -v test_networkproxy
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+endif()

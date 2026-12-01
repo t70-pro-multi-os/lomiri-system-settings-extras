@@ -17,9 +17,9 @@
 #include <QQmlExtensionPlugin>
 #include <qqml.h>
 
-#include "systemsettings.h"
+#include "apppermissions.h"
 
-class T70SystemPlugin : public QQmlExtensionPlugin
+class ExtrasAppsPlugin : public QQmlExtensionPlugin
 {
     Q_OBJECT
     Q_PLUGIN_METADATA(IID QQmlExtensionInterface_iid)
@@ -27,7 +27,7 @@ class T70SystemPlugin : public QQmlExtensionPlugin
 public:
     void registerTypes(const char *uri) override
     {
-        qmlRegisterType<LocationServices>(uri, 1, 0, "LocationServices");
+        qmlRegisterType<AppPermissions>(uri, 1, 0, "AppPermissions");
     }
 };
 

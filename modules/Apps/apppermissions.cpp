@@ -350,8 +350,8 @@ bool shownInLomiri(GKeyFile *file)
 QVariantList scanApps()
 {
     const QString home = QDir::homePath();
-    // "local": click apps (pkg_app_version.desktop), AppImages (X-T70-AppImage,
-    // t70-appimage's entries) and the user's own desktop apps; "desktop": the
+    // "local": click apps (pkg_app_version.desktop), AppImages (X-Lomiri-AppImage,
+    // lomiri-appimage's entries) and the user's own desktop apps; "desktop": the
     // system's desktop apps (debs), which run unconfined.
     const QList<QPair<QString, QString>> dirs = {
         {home + QStringLiteral("/.local/share/applications"), QStringLiteral("local")},
@@ -377,7 +377,7 @@ QVariantList scanApps()
             QString id = info.completeBaseName();
             QString owner;  // package, snap or Flatpak app id
             if (kind == QLatin1String("local")) {
-                if (g_key_file_has_key(file, "Desktop Entry", "X-T70-AppImage", nullptr))
+                if (g_key_file_has_key(file, "Desktop Entry", "X-Lomiri-AppImage", nullptr))
                     kind = QStringLiteral("appimage");
                 else if (id.count(QLatin1Char('_')) >= 2)
                     kind = QStringLiteral("click");

@@ -23,7 +23,7 @@ import QtQuick 2.12
 import SystemSettings 1.0
 import Lomiri.Components 1.3
 import Lomiri.Components.ListItems 1.3 as ListItem
-import T70.Apps 1.0
+import Lomiri.SystemSettings.Extras.Apps 1.0
 import "Labels.js" as Labels
 
 ItemPage {

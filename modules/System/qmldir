@@ -1,0 +1,2 @@
+module Lomiri.SystemSettings.Extras.System
+plugin LomiriSystemSettingsExtrasSystem

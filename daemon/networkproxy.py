@@ -8,7 +8,17 @@ profile:
   - PAC URL: NetworkManager's own proxy setting (method auto, pac-url);
   - manual: NetworkManager has no manual proxy, so the profile's "user"
     setting (NetworkManager's data for applications) holds
-    org.t70pro.proxy.mode=manual, .host, .port and .exclude (a comma list).
+    com.lomiri.system-settings.proxy.mode=manual, .host, .port and
+    .exclude (a comma list).
+
+An earlier version of System Settings kept the manual proxy under another
+namespace (<namespace>.proxy.mode=manual, .host, .port, .exclude). Such
+keys are read where they are, while a profile has none of the current ones;
+System Settings replaces them with the current ones when the network is
+saved. They are not rewritten from here: Ubuntu's NetworkManager writes any
+profile it updates to netplan, whose passthrough does not keep a "user"
+setting, so rewriting a saved profile would lose the proxy it is meant to
+keep.
 
 The network in use is NetworkManager's primary connection; when that is a
 VPN without a proxy of its own, the proxy of the network under it, as
@@ -23,10 +33,10 @@ import gi
 gi.require_version("NM", "1.0")
 from gi.repository import NM  # noqa: E402
 
-MODE_KEY = "org.t70pro.proxy.mode"
-HOST_KEY = "org.t70pro.proxy.host"
-PORT_KEY = "org.t70pro.proxy.port"
-EXCLUDE_KEY = "org.t70pro.proxy.exclude"
+# The manual proxy in the profile's user data: NAMESPACE + "." + field.
+NAMESPACE = "com.lomiri.system-settings.proxy"
+FIELDS = ("mode", "host", "port", "exclude")
+MODE_KEY, HOST_KEY, PORT_KEY, EXCLUDE_KEY = (NAMESPACE + "." + f for f in FIELDS)
 
 VPN_TYPES = {"vpn", "wireguard", "tun"}
 NONE = {"mode": "none"}
@@ -34,19 +44,51 @@ NONE = {"mode": "none"}
 LOCAL = ["localhost", "127.0.0.0/8", "::1"]
 
 
+def _user(connection):
+    return connection.get_setting_by_name(NM.SETTING_USER_SETTING_NAME)
+
+
+def earlier_namespaces(user):
+    """The other namespaces a manual proxy is kept under in this user data:
+    <namespace>.mode is "manual" and .host and .port are there, the way an
+    earlier version of System Settings wrote it."""
+    found = []
+    for key in user.get_keys() or []:
+        if not key.endswith(".proxy.mode") or key == MODE_KEY:
+            continue
+        ns = key[:-len(".mode")]
+        if (user.get_data(key) == "manual" and user.get_data(ns + ".host") is not None
+                and user.get_data(ns + ".port") is not None):
+            found.append(ns)
+    return sorted(found)
+
+
+def saved_values(connection):
+    """{field: value or None} of the manual proxy kept in the profile: the
+    current keys, else (not saved again yet) an earlier namespace's; {} for
+    none."""
+    user = _user(connection)
+    if user is None:
+        return {}
+    for ns in [NAMESPACE] + earlier_namespaces(user):
+        if user.get_data(ns + ".mode") == "manual":
+            return {f: user.get_data(ns + "." + f) for f in FIELDS}
+    return {}
+
+
 def of_connection(connection):
     """{mode: none} / {mode: manual, host, port, exclude} / {mode: auto, pac}."""
     proxy = connection.get_setting_proxy()
     if proxy is not None and proxy.get_method() == NM.SettingProxyMethod.AUTO:
         return {"mode": "auto", "pac": proxy.get_pac_url() or ""}
-    user = connection.get_setting_by_name(NM.SETTING_USER_SETTING_NAME)
-    if user is not None and user.get_data(MODE_KEY) == "manual":
-        host = (user.get_data(HOST_KEY) or "").strip()
+    values = saved_values(connection)
+    if values:
+        host = (values["host"] or "").strip()
         try:
-            port = int(user.get_data(PORT_KEY) or "0")
+            port = int(values["port"] or "0")
         except ValueError:
             port = 0
-        exclude = [e.strip() for e in (user.get_data(EXCLUDE_KEY) or "").split(",") if e.strip()]
+        exclude = [e.strip() for e in (values["exclude"] or "").split(",") if e.strip()]
         if host and "@" not in host and "/" not in host and 0 < port < 65536:
             return {"mode": "manual", "host": host, "port": port, "exclude": exclude}
     return dict(NONE)

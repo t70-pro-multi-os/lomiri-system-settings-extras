@@ -1,3 +1,34 @@
+lomiri-system-settings-extras (1.2) unstable; urgency=medium
+
+  * Named for what they are, not after one device:
+    - the private QML modules are Lomiri.SystemSettings.Extras.Apps and
+      Lomiri.SystemSettings.Extras.System (plugins
+      LomiriSystemSettingsExtrasApps, LomiriSystemSettingsExtrasSystem), in
+      .../lomiri-system-settings/private/Lomiri/SystemSettings/Extras/;
+      System Settings' Location page imports the new name;
+    - the proxy module is networkproxy.py and the NetworkManager dispatcher
+      script 90-waydroid-http-proxy;
+    - a manual proxy is kept in the profile's user data as
+      com.lomiri.system-settings.proxy.mode, .host, .port and .exclude.
+  * The keys an earlier version of System Settings wrote under another
+    namespace are still read, where a profile has none of the current ones;
+    System Settings replaces them when the network is saved. They are not
+    rewritten from here: Ubuntu's NetworkManager writes every profile it
+    updates to netplan, whose passthrough does not keep a "user" setting
+    (it splits user.<namespace>.proxy.mode at the last dot), so a rewrite
+    would lose the proxy instead of keeping it.
+  * The Apps page recognises AppImages by lomiri-appimage's
+    X-Lomiri-AppImage key.
+  * Tests: networkproxy's reading of the proxy keys, current and earlier
+    (tests/test_networkproxy.py, run at build time).
+  * Depends on the lomiri-system-settings that imports the new module name
+    and writes the new proxy keys.
+  * Build-Depends on libsnapd-glib-dev: snapd-qt-2.pc requires
+    snapd-glib-2, which libsnapd-qt-dev does not pull in, so the package
+    did not configure in a clean build root.
+
+ -- lexia lim <limlexia@gmail.com>  Tue, 01 Dec 2026 21:44:19 +0900
+
 lomiri-system-settings-extras (1.1) unstable; urgency=medium
 
   * Korean: the Apps page's "Connected" and the Apps search keywords

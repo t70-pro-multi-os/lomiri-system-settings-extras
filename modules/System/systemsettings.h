@@ -14,13 +14,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef T70_SYSTEMSETTINGS_H
-#define T70_SYSTEMSETTINGS_H
+#ifndef EXTRAS_SYSTEMSETTINGS_H
+#define EXTRAS_SYSTEMSETTINGS_H
 
 #include <QObject>
 
 /* lomiri-location-service's "report Wi-Fi and cell ids" state, which the
- * T70 network location provider (BeaconDB) follows: on, location also uses
+ * network location provider (BeaconDB) follows: on, location also uses
  * nearby Wi-Fi access points and the mobile network, as Android's Wi-Fi
  * and mobile network location. */
 class LocationServices : public QObject
